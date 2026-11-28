@@ -67,6 +67,22 @@ h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin
 .today-empty{padding:24px 16px;text-align:center;color:var(--text-2);border:1px dashed var(--line-strong);border-radius:12px;background:rgba(255,255,255,.02)}
 .today-empty strong{display:block;font-size:14.5px;font-weight:700;color:#d7e6f0;margin-bottom:5px}
 .today-empty span{font-size:12.5px;color:#8fa2b0;line-height:1.6}
+/* 今日课程结束后的完成状态与明日安排 */
+.today-done{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px;border:1px solid #33506a;border-radius:12px;background:rgba(72,116,146,.14)}
+.today-done.is-free{border-color:#2c3a47;background:rgba(255,255,255,.02)}
+.done-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1px solid #4b7490;background:#294a63;color:#e6f5ff;font-size:13px;font-weight:800;flex:none}
+.done-text{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+.done-text strong{font-size:14.5px;font-weight:700;color:#eaf6ff}
+.done-text span{font-size:12px;color:#9fb6c7;line-height:1.5}
+.tomorrow{width:100%;max-width:620px;margin:2px auto 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.tomorrow-title{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:3px 8px;margin:0 0 9px;font-size:13px;font-weight:700;color:#dbe9f3;letter-spacing:.02em}
+.tomorrow-date{font-size:12px;font-weight:500;color:var(--text-3);font-variant-numeric:tabular-nums}
+.tomorrow-list{display:grid;gap:8px}
+.tomorrow-row{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:3px 9px;padding:9px 12px;border:1px solid #2c3a47;border-radius:10px;background:rgba(255,255,255,.025)}
+.tomorrow-time{font-size:12.5px;font-weight:700;color:#cfe7f7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tomorrow-name{font-size:13.5px;font-weight:700;color:#eef6fb;overflow-wrap:anywhere}
+.tomorrow-meta{font-size:12px;color:#93a7b5;overflow-wrap:anywhere}
+.tomorrow-empty{margin:0;padding:13px 14px;border:1px dashed #34424f;border-radius:10px;background:rgba(255,255,255,.015);color:#8fa2b0;font-size:12.5px;line-height:1.6}
 
 /* ---------- 教学周选择模块 ---------- */
 .week-module{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px 18px;margin-bottom:16px}
@@ -161,6 +177,10 @@ h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin
   .today-time{font-size:13px;gap:6px;padding:3px 10px}
   .today-time .time-slot{font-size:10.5px}
   .today-card strong{font-size:16px}
+  .today-done{padding:12px;gap:8px}
+  .done-text strong{font-size:14px}
+  .tomorrow{max-width:none}
+  .tomorrow-row{padding:8px 10px}
   .week-heading{display:none}
   .table-scroll{display:none}
   .week-module{padding:14px 13px}
@@ -301,6 +321,34 @@ function syncURL(){
   history.replaceState(null,'',url);
 }
 
+function buildTomorrow(now=new Date()){
+  const t=new Date(now.getTime());
+  t.setDate(t.getDate()+1);
+  const week=getCurrentWeek(t),day=localDay(t);
+  const wrap=node('div','tomorrow');
+  const title=node('h3','tomorrow-title');
+  title.append('明天的课',node('span','tomorrow-date',`${t.getMonth()+1} 月 ${t.getDate()} 日 · ${shortNames[day-1]}`));
+  wrap.append(title);
+  const inTerm=week>=1&&week<=TOTAL_WEEKS;
+  const items=inTerm?courses.filter(c=>c.day===day&&c.weeks.includes(week)).sort((a,b)=>a.slot-b.slot):[];
+  if(!items.length){
+    wrap.append(node('p','tomorrow-empty',inTerm?'明天没有课程安排':'明天不在教学周内'));
+    return wrap;
+  }
+  const listEl=node('div','tomorrow-list');
+  for(const c of items){
+    const row=node('div','tomorrow-row');
+    row.append(
+      node('span','tomorrow-time',`${times[c.slot-1][0]} — ${times[c.slot-1][1]}`),
+      node('span','tomorrow-name',c.name),
+      node('span','tomorrow-meta',`${c.room||'地点未注明'} · ${c.teacher}`)
+    );
+    listEl.append(row);
+  }
+  wrap.append(listEl);
+  return wrap;
+}
+
 function renderToday(now=new Date()){
   const dateEl=document.getElementById('today-date'),weekdayEl=document.getElementById('today-weekday'),weekEl=document.getElementById('today-week'),status=document.getElementById('today-status'),list=document.getElementById('today-list');
   const day=localDay(now),week=getCurrentWeek(now),minutes=now.getHours()*60+now.getMinutes();
@@ -309,24 +357,33 @@ function renderToday(now=new Date()){
   weekEl.textContent=week>=1&&week<=TOTAL_WEEKS?`第 ${week} 周`:'非教学周';
   list.replaceChildren();
   if(week<1||week>TOTAL_WEEKS){
+    status.hidden=false;
     status.textContent='当前不在本学期第 1—20 教学周内。';
     const empty=node('div','today-empty');
     empty.append(node('strong','','请查看新学期课表'),node('span','','当前日期不在 2026—2027 学年第一学期教学周内'));
     list.append(empty);
     return;
   }
-  const today=courses.filter(c=>c.day===day&&c.weeks.includes(week));
+  const today=courses.filter(c=>c.day===day&&c.weeks.includes(week)).sort((a,b)=>a.slot-b.slot);
   const remaining=today.filter(c=>minutes<minute(times[c.slot-1][1]));
-  if(!today.length){
-    status.textContent='今日共 0 个时段';
-    const empty=node('div','today-empty');
-    empty.append(node('strong','','今天没有安排课程'),node('span','','可以切换星期或周数查看其他时间'));
-    list.append(empty);
+  if(!remaining.length){
+    status.hidden=true;
+    status.textContent='';
+    const done=node('div','today-done'+(today.length?'':' is-free'));
+    if(today.length)done.append(node('span','done-icon','✓'));
+    const text=node('div','done-text');
+    text.append(
+      node('strong','',today.length?'今天的课已上完':'今天没有安排课程'),
+      node('span','',today.length?`今天共 ${today.length} 个时段，已全部结束`:'可以看看明天的安排')
+    );
+    done.append(text);
+    list.append(done,buildTomorrow(now));
     return;
   }
+  status.hidden=false;
   status.replaceChildren();
   status.append('今日共 ',node('strong','today-count',String(today.length)),' 个时段');
-  status.append(remaining.length?` · 还有 ${remaining.length} 个时段未结束`:' · 今天的课已全部结束');
+  status.append(` · 还有 ${remaining.length} 个时段未结束`);
   for(const c of today){
     const [from,to]=times[c.slot-1],past=minutes>=minute(to),ongoing=!past&&minutes>=minute(from);
     const row=node('div','today-row'+(past?' past':ongoing?' ongoing':''));
