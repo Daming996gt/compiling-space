@@ -40,23 +40,26 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin:26px 0 18px;font-weight:750;color:#f3f8fc}
 
 /* ---------- 今天的课 ---------- */
-.today-panel{border:1px solid #2c3a47;border-radius:16px;background:linear-gradient(150deg,#17232d,#141a21 65%);padding:20px 22px;margin-bottom:16px}
-.today-head{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.today-panel{border:1px solid #2c3a47;border-radius:16px;background:linear-gradient(150deg,#17232d,#141a21 65%);padding:20px 22px;margin-bottom:16px;text-align:center}
+.today-head{display:flex;flex-direction:column;align-items:center;gap:7px;margin-bottom:14px}
 .today-head h2{margin:0;font-size:clamp(21px,2.8vw,26px);font-weight:750;letter-spacing:-.01em;line-height:1.2}
-.today-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0;font-size:13.5px;line-height:1.5;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.today-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;margin:0;font-size:13.5px;line-height:1.5;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .today-meta .today-date{color:#e7f1f8;font-weight:650}
 .today-meta .today-weekday{color:#a9bccb;font-size:13px}
 .today-sep{color:#5d7280}
 .today-week{padding:1px 8px;border:1px solid #3f6682;border-radius:999px;background:rgba(72,116,146,.28);color:#cfe8fa;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
 .today-status{color:#9fb6c7;font-size:12.5px;margin:0 0 14px;line-height:1.6;font-variant-numeric:tabular-nums}
 .today-count{color:#eaf6ff;font-weight:750;font-size:13.5px}
-.today-list{display:grid;grid-template-columns:1fr;gap:10px}
-.today-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:stretch}
-.today-time{display:flex;flex-direction:column;justify-content:center;text-align:right;color:#dcecf7;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1.35}
-.today-time small{font-size:11px;font-weight:400;color:var(--text-3);margin-top:3px}
-.today-card{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;padding:13px 15px;border-radius:12px;border:1px solid rgba(255,255,255,.16);box-shadow:0 1px 0 rgba(255,255,255,.07) inset;color:#fff}
-.today-info{display:flex;flex-direction:column;gap:3px;min-width:0}
-.today-card strong{font-size:16px;font-weight:700;line-height:1.35;min-width:0;overflow-wrap:anywhere;letter-spacing:.01em}
+.today-list{display:grid;grid-template-columns:1fr;gap:12px;max-width:720px;margin:0 auto}
+.today-row{min-width:0}
+.today-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 20px;border-radius:14px;border:1px solid rgba(255,255,255,.16);box-shadow:0 1px 0 rgba(255,255,255,.07) inset;color:#fff}
+.today-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 48%);pointer-events:none}
+.today-card>*{position:relative;z-index:1}
+.today-time{display:inline-flex;align-items:baseline;justify-content:center;gap:8px;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.24);color:#f6fbff;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:.03em;line-height:1.2;white-space:nowrap}
+.today-time .time-slot{font-size:11px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:.02em}
+.today-info{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;max-width:100%}
+.today-card strong{font-size:17px;font-weight:700;line-height:1.35;min-width:0;overflow-wrap:anywhere;letter-spacing:.01em}
+.today-sub{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;max-width:100%}
 .today-card small{font-size:12.5px;color:rgba(255,255,255,.82);line-height:1.55;overflow-wrap:anywhere}
 .today-row.past{opacity:.5}
 .today-row.ongoing .today-card{outline:2px solid var(--accent-strong);outline-offset:2px}
@@ -154,10 +157,10 @@ h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin
   .today-meta .today-weekday{font-size:12px}
   .today-week{font-size:11.5px;padding:1px 7px}
   .today-status{font-size:12px;margin-bottom:12px}
-  .today-row{grid-template-columns:82px minmax(0,1fr);gap:8px}
-  .today-time{font-size:12.5px}
-  .today-card{padding:11px 12px}
-  .today-card strong{font-size:15px}
+  .today-card{padding:14px 12px;gap:7px}
+  .today-time{font-size:13px;gap:6px;padding:3px 10px}
+  .today-time .time-slot{font-size:10.5px}
+  .today-card strong{font-size:16px}
   .week-heading{display:none}
   .table-scroll{display:none}
   .week-module{padding:14px 13px}
@@ -175,8 +178,6 @@ h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin
 @media(max-width:380px){
   .rollers{gap:7px}
   .roller-item{font-size:13px}
-  .today-row{grid-template-columns:88px minmax(0,1fr)}
-  .today-time{font-size:12px;white-space:nowrap}
   .module-actions{gap:6px}
 }
 </style>
@@ -329,13 +330,15 @@ function renderToday(now=new Date()){
   for(const c of today){
     const [from,to]=times[c.slot-1],past=minutes>=minute(to),ongoing=!past&&minutes>=minute(from);
     const row=node('div','today-row'+(past?' past':ongoing?' ongoing':''));
-    const time=node('div','today-time',`${from}—${to}`);
-    time.append(node('small','',spans[c.slot-1]));
     const item=node('div','today-card '+tone(c.name));
+    const time=node('div','today-time');
+    time.append(node('span','time-range',`${from} — ${to}`),node('span','time-slot',spans[c.slot-1]));
     const info=node('div','today-info');
-    info.append(node('strong','',c.name),node('small','',`${c.room||'地点未注明'} · ${c.teacher}`));
-    item.append(info,node('span','state',past?'已结束':ongoing?'正在上课':'待上课'));
-    row.append(time,item);list.append(row);
+    const sub=node('div','today-sub');
+    sub.append(node('small','',`${c.room||'地点未注明'} · ${c.teacher}`),node('span','state',past?'已结束':ongoing?'正在上课':'待上课'));
+    info.append(node('strong','',c.name),sub);
+    item.append(time,info);
+    row.append(item);list.append(row);
   }
 }
 
