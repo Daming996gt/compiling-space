@@ -40,23 +40,30 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin:26px 0 18px;font-weight:750;color:#f3f8fc}
 
 /* ---------- 今天的课 ---------- */
-.today-panel{border:1px solid #2c3a47;border-radius:16px;background:linear-gradient(150deg,#17232d,#141a21 65%);padding:18px 20px;margin-bottom:16px}
-.today-header{display:flex;justify-content:space-between;align-items:baseline;gap:8px 12px;flex-wrap:wrap}
-.today-header h2{margin:0;font-size:clamp(20px,2.6vw,24px);font-weight:750;letter-spacing:-.01em}
-.today-date{color:var(--text-2);font-size:13px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.today-status{color:#b5cfe1;font-size:13px;margin:8px 0 14px;line-height:1.6}
-.today-list{display:grid;grid-template-columns:1fr;gap:8px}
-.today-row{display:grid;grid-template-columns:116px minmax(0,1fr);gap:10px;align-items:stretch}
-.today-time{display:flex;flex-direction:column;justify-content:center;text-align:right;color:#e4eef5;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.today-time small{font-size:11px;font-weight:400;color:var(--text-3);margin-top:2px}
-.today-card{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding:11px 14px;border-radius:11px;border:1px solid rgba(255,255,255,.16);color:#fff}
-.today-info{display:flex;flex-direction:column;gap:2px;min-width:0}
-.today-card strong{font-size:15px;font-weight:700;min-width:0;overflow-wrap:anywhere}
-.today-card small{font-size:12.5px;color:rgba(255,255,255,.88);line-height:1.5;overflow-wrap:anywhere}
+.today-panel{border:1px solid #2c3a47;border-radius:16px;background:linear-gradient(150deg,#17232d,#141a21 65%);padding:20px 22px;margin-bottom:16px}
+.today-head{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.today-head h2{margin:0;font-size:clamp(21px,2.8vw,26px);font-weight:750;letter-spacing:-.01em;line-height:1.2}
+.today-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0;font-size:13.5px;line-height:1.5;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.today-meta .today-date{color:#e7f1f8;font-weight:650}
+.today-meta .today-weekday{color:#a9bccb;font-size:13px}
+.today-sep{color:#5d7280}
+.today-week{padding:1px 8px;border:1px solid #3f6682;border-radius:999px;background:rgba(72,116,146,.28);color:#cfe8fa;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.today-status{color:#9fb6c7;font-size:12.5px;margin:0 0 14px;line-height:1.6;font-variant-numeric:tabular-nums}
+.today-count{color:#eaf6ff;font-weight:750;font-size:13.5px}
+.today-list{display:grid;grid-template-columns:1fr;gap:10px}
+.today-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:stretch}
+.today-time{display:flex;flex-direction:column;justify-content:center;text-align:right;color:#dcecf7;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1.35}
+.today-time small{font-size:11px;font-weight:400;color:var(--text-3);margin-top:3px}
+.today-card{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;padding:13px 15px;border-radius:12px;border:1px solid rgba(255,255,255,.16);box-shadow:0 1px 0 rgba(255,255,255,.07) inset;color:#fff}
+.today-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.today-card strong{font-size:16px;font-weight:700;line-height:1.35;min-width:0;overflow-wrap:anywhere;letter-spacing:.01em}
+.today-card small{font-size:12.5px;color:rgba(255,255,255,.82);line-height:1.55;overflow-wrap:anywhere}
 .today-row.past{opacity:.5}
 .today-row.ongoing .today-card{outline:2px solid var(--accent-strong);outline-offset:2px}
-.state{padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.32);font-size:11px;font-weight:700;white-space:nowrap}
-.today-empty{padding:22px 16px;text-align:center;color:var(--text-2);border:1px dashed var(--line-strong);border-radius:11px;background:rgba(255,255,255,.02);font-size:13px}
+.state{padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.34);font-size:11px;font-weight:700;white-space:nowrap}
+.today-empty{padding:24px 16px;text-align:center;color:var(--text-2);border:1px dashed var(--line-strong);border-radius:12px;background:rgba(255,255,255,.02)}
+.today-empty strong{display:block;font-size:14.5px;font-weight:700;color:#d7e6f0;margin-bottom:5px}
+.today-empty span{font-size:12.5px;color:#8fa2b0;line-height:1.6}
 
 /* ---------- 教学周选择模块 ---------- */
 .week-module{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px 18px;margin-bottom:16px}
@@ -82,7 +89,6 @@ h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin
 .roller-item:hover{color:#cddde8}
 .module-side{display:flex;flex-direction:column;justify-content:center;gap:10px;flex:1 1 260px;min-width:0}
 .picked-date{margin:0;font-size:13px;font-weight:600;color:#c3d4e0;letter-spacing:.01em;line-height:1.5}
-.picked-date.is-warn{color:#e8c78a}
 .module-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;border-radius:9px;border:1px solid #3a4a58;background:#1e2831;color:#d9e6ef;font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .06s}
 .btn:hover{background:#26333e;border-color:#4d6170;color:#f0f7fc}
@@ -90,13 +96,6 @@ h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn-primary{background:#294a63;border-color:#4b7490;color:#f2f9ff}
 .btn-primary:hover{background:#315975;border-color:#5c89a7}
-.date-jump{display:inline-flex;align-items:center;gap:8px;min-width:0}
-.date-jump-input{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
-.module-actions.show-date .date-jump-input{position:static;width:auto;height:38px;padding:0 10px;border:1px solid #4b6170;border-radius:9px;background:#0f151b;color:#e8f2f8;opacity:1;pointer-events:auto;color-scheme:dark}
-/* 不支持原生日期选择弹窗的浏览器：就地展开日期输入框 */
-.module-actions.show-date .date-jump{flex:1 1 100%}
-.module-actions.show-date .date-jump .btn{display:none}
-.module-actions.show-date .date-jump-input{flex:1 1 100%;width:100%}
 .module-hint{margin:10px 0 0;font-size:11.5px;color:#7f929f;line-height:1.6}
 
 /* ---------- 所选日期的课程 ---------- */
@@ -149,11 +148,16 @@ h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin
   .wrap{padding:20px 14px 52px}
   .top{font-size:11.5px}
   h1{margin:20px 0 14px;font-size:22px}
-  .today-panel{padding:15px 13px}
-  .today-row{grid-template-columns:78px minmax(0,1fr);gap:7px}
-  .today-time{font-size:12px}
-  .today-card{padding:10px 12px}
-  .today-card strong{font-size:14.5px}
+  .today-panel{padding:16px 14px}
+  .today-head{gap:5px;margin-bottom:12px}
+  .today-meta{font-size:12.5px;gap:3px 7px}
+  .today-meta .today-weekday{font-size:12px}
+  .today-week{font-size:11.5px;padding:1px 7px}
+  .today-status{font-size:12px;margin-bottom:12px}
+  .today-row{grid-template-columns:82px minmax(0,1fr);gap:8px}
+  .today-time{font-size:12.5px}
+  .today-card{padding:11px 12px}
+  .today-card strong{font-size:15px}
   .week-heading{display:none}
   .table-scroll{display:none}
   .week-module{padding:14px 13px}
@@ -162,8 +166,6 @@ h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin
   .module-side{flex:none;width:100%}
   .picked-date{font-size:12.5px}
   .module-actions .btn{flex:1 1 auto}
-  .module-actions .date-jump{flex:1 1 auto}
-  .module-actions .date-jump .btn{width:100%}
   .day-panel{padding:14px 13px}
   .day-slot{grid-template-columns:76px minmax(0,1fr);gap:8px}
   .day-slot-time{font-size:12px}
@@ -173,12 +175,13 @@ h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin
 @media(max-width:380px){
   .rollers{gap:7px}
   .roller-item{font-size:13px}
-  .today-row{grid-template-columns:70px minmax(0,1fr)}
+  .today-row{grid-template-columns:88px minmax(0,1fr)}
+  .today-time{font-size:12px;white-space:nowrap}
   .module-actions{gap:6px}
 }
 </style>
 </head>
-<body><main class="wrap"><div class="top"><a class="brand" href="../">← COMPILING SPACE</a><span>软件工程 26.3 · 2026—2027 第一学期</span></div><h1>软件 26.3 · 课程表</h1><section class="today-panel" aria-labelledby="today-title"><div class="today-header"><h2 id="today-title">今天的课</h2><span id="today-date" class="today-date"></span></div><p id="today-status" class="today-status" role="status" aria-live="polite"></p><div id="today-list" class="today-list"></div></section><section class="week-module" aria-labelledby="week-title"><div class="module-head"><h2 id="week-title" class="section-title">教学周</h2><span class="module-meta" id="summary"></span></div><div class="module-body"><div class="rollers"><div class="roller-group"><span class="roller-label" id="week-roller-label">周数</span><div class="roller" role="group" aria-labelledby="week-roller-label"><div class="roller-band" aria-hidden="true"></div><div id="week-track" class="roller-track" role="listbox" aria-label="选择教学周" aria-orientation="vertical" tabindex="0"></div></div></div><div class="roller-group"><span class="roller-label" id="day-roller-label">星期</span><div class="roller" role="group" aria-labelledby="day-roller-label"><div class="roller-band" aria-hidden="true"></div><div id="day-track" class="roller-track" role="listbox" aria-label="选择星期" aria-orientation="vertical" tabindex="0"></div></div></div></div><div class="module-side"><p class="picked-date" id="picked-date" aria-live="polite"></p><div class="module-actions" id="module-actions"><button id="current-week" class="btn btn-primary" type="button">回到本周</button><span class="date-jump"><button id="date-jump-btn" class="btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>查看其他日期</button><input id="date-jump" class="date-jump-input" type="date" min="2026-08-24" max="2027-01-10" aria-label="选择日期查看当天课程"></span></div></div></div><p class="module-hint">上下滑动滚轮选择周数或星期，课程表会立即刷新。</p></section><section id="day-schedule" class="day-panel" aria-label="所选日期的课程"></section><h2 class="week-heading">本周一览</h2><div class="table-scroll"><div id="grid" class="grid" aria-label="课程表"></div></div><details class="details"><summary>课程表说明与数据来源</summary><p>创新创业实践：1—20 周；创新创业思维训练：曹洪宇，1 周；程序设计基础课程设计：郑慧，18 周。以上为原课表备注，不代表固定上课时段。</p><p>部分课程仅在特定周开课；连续四节的课程分两个时段显示。时间或教室临时调整请以学校通知为准。</p><p>来源：计算机科学技术学院 2026—2027 学年第一学期新生班级课表（文件名日期：2026-09-15）。</p></details></main>
+<body><main class="wrap"><div class="top"><a class="brand" href="../">← COMPILING SPACE</a><span>软件工程 26.3 · 2026—2027 第一学期</span></div><h1>软件 26.3 · 课程表</h1><section class="today-panel" aria-labelledby="today-title"><div class="today-head"><h2 id="today-title">今天的课</h2><p class="today-meta"><span id="today-date" class="today-date"></span><span class="today-sep" aria-hidden="true">·</span><span id="today-weekday" class="today-weekday"></span><span id="today-week" class="today-week"></span></p></div><p id="today-status" class="today-status" role="status" aria-live="polite"></p><div id="today-list" class="today-list"></div></section><section class="week-module" aria-labelledby="week-title"><div class="module-head"><h2 id="week-title" class="section-title">教学周</h2><span class="module-meta" id="summary"></span></div><div class="module-body"><div class="rollers"><div class="roller-group"><span class="roller-label" id="week-roller-label">周数</span><div class="roller" role="group" aria-labelledby="week-roller-label"><div class="roller-band" aria-hidden="true"></div><div id="week-track" class="roller-track" role="listbox" aria-label="选择教学周" aria-orientation="vertical" tabindex="0"></div></div></div><div class="roller-group"><span class="roller-label" id="day-roller-label">星期</span><div class="roller" role="group" aria-labelledby="day-roller-label"><div class="roller-band" aria-hidden="true"></div><div id="day-track" class="roller-track" role="listbox" aria-label="选择星期" aria-orientation="vertical" tabindex="0"></div></div></div></div><div class="module-side"><p class="picked-date" id="picked-date" aria-live="polite"></p><div class="module-actions"><button id="current-week" class="btn btn-primary" type="button">回到本周</button></div></div></div><p class="module-hint">上下滑动滚轮选择周数或星期，课程表会立即刷新。</p></section><section id="day-schedule" class="day-panel" aria-label="所选日期的课程"></section><h2 class="week-heading">本周一览</h2><div class="table-scroll"><div id="grid" class="grid" aria-label="课程表"></div></div><details class="details"><summary>课程表说明与数据来源</summary><p>创新创业实践：1—20 周；创新创业思维训练：曹洪宇，1 周；程序设计基础课程设计：郑慧，18 周。以上为原课表备注，不代表固定上课时段。</p><p>部分课程仅在特定周开课；连续四节的课程分两个时段显示。时间或教室临时调整请以学校通知为准。</p><p>来源：计算机科学技术学院 2026—2027 学年第一学期新生班级课表（文件名日期：2026-09-15）。</p></details></main>
 <script>
 const source={"courses":[{"day":1,"slot":2,"text":"中国近现代史纲要\n刘栋明\n10304 (5-14周)(03-04节)\n北3305\n"},{"day":1,"slot":4,"text":"高等数学一（上）\n钟丽华\n10708 (12-14周)(07-08节)\n北3206\n"},{"day":2,"slot":1,"text":"大学英语1\n方志慧\n20102 (5-16周)(01-02节)\n北3106\n"},{"day":2,"slot":2,"text":"高等数学一（上）\n钟丽华\n20304 (8-9,12-17周)(03-04节)\n北3206\n"},{"day":3,"slot":2,"text":"程序设计基础\n郑慧\n30304 (16-17周)(03-04节)\n北3401\n程序设计基础\n郑慧\n30304 (5-6,8-15,18周)(03-04节)\n北3401\n"},{"day":3,"slot":4,"text":"高等数学一（上）\n钟丽华\n30708 (5-9,12-17周)(07-08节)\n北3206\n"},{"day":4,"slot":1,"text":"高等数学一（上）\n钟丽华\n40102 (7-9,12-17周)(01-02节)\n北3106\n"},{"day":4,"slot":2,"text":"中国近现代史纲要\n刘栋明\n40304 (5-14周)(03-04节)\n北3305\n"},{"day":4,"slot":3,"text":"体育1\n韩镇燮\n40506 (3-18周)(05-06节)\n北操场\n"},{"day":5,"slot":1,"text":"大学英语1\n方志慧\n50102 (5-16周)(01-02节)\n北3106\n"},{"day":5,"slot":2,"text":"程序设计基础\n郑慧\n50304 (16-17周)(03-04节)\n北3605\n程序设计基础\n郑慧\n50304 (7-15周)(03-04节)\n北3605\n"},{"day":5,"slot":4,"text":"高等数学一（上）\n钟丽华\n50708 (7-9,12-17周)(07-08节)\n北3206\n"},{"day":6,"slot":3,"text":"WEB前端基础\n贺薪宇\n605060708 (7-14周)(05-08节)\n北1402\n"},{"day":6,"slot":4,"text":"WEB前端基础\n贺薪宇\n605060708 (7-14周)(05-08节)\n北1402\n"},{"day":7,"slot":1,"text":"专业导航\n王思飞\n70102030405060708 (7周)(01-08节)\n北3106\n"},{"day":7,"slot":2,"text":"专业导航\n王思飞\n70102030405060708 (7周)(01-08节)\n北3106\n"},{"day":7,"slot":3,"text":"专业导航\n王思飞\n70102030405060708 (7周)(01-08节)\n北3106\n"},{"day":7,"slot":4,"text":"专业导航\n王思飞\n70102030405060708 (7周)(01-08节)\n北3106\n"}],"note":"创新创业实践   1-20周;创新创业思维训练 曹洪宇 1周;程序设计基础课程设计 郑慧 18周;"};
 const names=['星期一','星期二','星期三','星期四','星期五','星期六','星期日'];
@@ -205,9 +208,7 @@ const TOTAL_WEEKS=20;
 function getCurrentWeek(today=new Date()){const start=Date.UTC(2026,7,24);const date=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());return Math.floor((date-start)/604800000)+1}
 const localDay=date=>(date.getDay()+6)%7+1;
 function dateFor(week,day){return new Date(TERM_START+((week-1)*7+(day-1))*DAY_MS)}
-function weekForDate(date){return Math.floor((Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())-TERM_START)/604800000)+1}
 const fmtDate=date=>`${date.getUTCMonth()+1} 月 ${date.getUTCDate()} 日`;
-const isoDate=date=>date.toISOString().slice(0,10);
 const currentWeek=getCurrentWeek();
 const params=new URLSearchParams(location.search);
 const urlWeek=Number(params.get('week'));
@@ -218,7 +219,7 @@ function node(tag,cls,text){const el=document.createElement(tag);el.className=cl
 const times=[['08:00','09:40'],['10:00','11:40'],['13:30','15:10'],['15:20','17:00'],['18:00','19:40']];
 const minute=time=>{const [h,m]=time.split(':').map(Number);return h*60+m};
 function tone(name){if(name.includes('史纲'))return 'history';if(name.includes('数学'))return 'math';if(name.includes('英语'))return 'english';if(name.includes('程序'))return 'code';if(name.includes('体育'))return 'sport';if(name.includes('WEB'))return 'web';if(name.includes('导航'))return 'guide';return 'default'}
-function cardFor(c){const card=node('div','class '+tone(c.name));card.append(node('strong','',c.name),node('small','',`${c.teacher} · ${c.room||'地点未注明'}`));card.title=c.weekLabel;return card}
+function cardFor(c){const card=node('div','class '+tone(c.name));card.append(node('strong','',c.name),node('small','',`${c.room||'地点未注明'} · ${c.teacher}`));card.title=c.weekLabel;return card}
 
 /* ---------- 滚轮选择器 ---------- */
 function createRoller(track,options,onCommit){
@@ -287,10 +288,9 @@ function updateDayDates(){
 }
 function updatePickedDate(){
   const el=document.getElementById('picked-date');
-  el.classList.remove('is-warn');
   const d=dateFor(selectedWeek,selectedDay);
   const isToday=selectedWeek===getCurrentWeek()&&selectedDay===localDay(new Date());
-  el.textContent=`第 ${selectedWeek} 周 · ${shortNames[selectedDay-1]} · ${fmtDate(d)}${isToday?' · 今天':''}`;
+  el.textContent=`${shortNames[selectedDay-1]} · ${fmtDate(d)}${isToday?' · 今天':''}`;
 }
 function syncURL(){
   const url=new URL(location.href);
@@ -301,15 +301,31 @@ function syncURL(){
 }
 
 function renderToday(now=new Date()){
-  const heading=document.getElementById('today-date'),status=document.getElementById('today-status'),list=document.getElementById('today-list');
+  const dateEl=document.getElementById('today-date'),weekdayEl=document.getElementById('today-weekday'),weekEl=document.getElementById('today-week'),status=document.getElementById('today-status'),list=document.getElementById('today-list');
   const day=localDay(now),week=getCurrentWeek(now),minutes=now.getHours()*60+now.getMinutes();
-  heading.textContent=`${now.getMonth()+1} 月 ${now.getDate()} 日 · ${names[day-1]}`;
+  dateEl.textContent=`${now.getMonth()+1} 月 ${now.getDate()} 日`;
+  weekdayEl.textContent=names[day-1];
+  weekEl.textContent=week>=1&&week<=TOTAL_WEEKS?`第 ${week} 周`:'非教学周';
   list.replaceChildren();
-  if(week<1||week>TOTAL_WEEKS){status.textContent='当前不在本学期第 1—20 教学周内。';list.append(node('div','today-empty','请查看新学期课表'));return}
+  if(week<1||week>TOTAL_WEEKS){
+    status.textContent='当前不在本学期第 1—20 教学周内。';
+    const empty=node('div','today-empty');
+    empty.append(node('strong','','请查看新学期课表'),node('span','','当前日期不在 2026—2027 学年第一学期教学周内'));
+    list.append(empty);
+    return;
+  }
   const today=courses.filter(c=>c.day===day&&c.weeks.includes(week));
   const remaining=today.filter(c=>minutes<minute(times[c.slot-1][1]));
-  if(!today.length){status.textContent=`第 ${week} 周 · 今天没有课`;list.append(node('div','today-empty','今天没有课程安排'));return}
-  status.textContent=`第 ${week} 周 · 共 ${today.length} 个时段 · ${remaining.length?`还有 ${remaining.length} 个时段未结束`:'今天的课已全部结束'}`;
+  if(!today.length){
+    status.textContent='今日共 0 个时段';
+    const empty=node('div','today-empty');
+    empty.append(node('strong','','今天没有安排课程'),node('span','','可以切换星期或周数查看其他时间'));
+    list.append(empty);
+    return;
+  }
+  status.replaceChildren();
+  status.append('今日共 ',node('strong','today-count',String(today.length)),' 个时段');
+  status.append(remaining.length?` · 还有 ${remaining.length} 个时段未结束`:' · 今天的课已全部结束');
   for(const c of today){
     const [from,to]=times[c.slot-1],past=minutes>=minute(to),ongoing=!past&&minutes>=minute(from);
     const row=node('div','today-row'+(past?' past':ongoing?' ongoing':''));
@@ -317,7 +333,7 @@ function renderToday(now=new Date()){
     time.append(node('small','',spans[c.slot-1]));
     const item=node('div','today-card '+tone(c.name));
     const info=node('div','today-info');
-    info.append(node('strong','',c.name),node('small','',`${c.teacher} · ${c.room||'地点未注明'}`));
+    info.append(node('strong','',c.name),node('small','',`${c.room||'地点未注明'} · ${c.teacher}`));
     item.append(info,node('span','state',past?'已结束':ongoing?'正在上课':'待上课'));
     row.append(time,item);list.append(row);
   }
@@ -328,7 +344,7 @@ function renderDay(w){
   panel.replaceChildren();
   const date=dateFor(w,selectedDay);
   const head=node('div','day-head');
-  head.append(node('h2','',`${shortNames[selectedDay-1]}的课程`),node('span','day-week',`第 ${w} 周 · ${fmtDate(date)}`));
+  head.append(node('h2','',`${shortNames[selectedDay-1]}的课程`),node('span','day-week',fmtDate(date)));
   panel.append(head);
   let visible=0;
   for(let slot=1;slot<=5;slot++){
@@ -375,7 +391,7 @@ function render(){
       grid.append(cell);
     }
   }
-  document.getElementById('summary').textContent=`第 ${w} 周 · ${count} 个课程时段（含连堂重复）`;
+  document.getElementById('summary').textContent=`${count} 个课程时段（含连堂重复）`;
   renderDay(w);
   renderToday();
 }
@@ -389,34 +405,6 @@ document.getElementById('current-week').addEventListener('click',()=>{
   url.searchParams.delete('week');url.searchParams.delete('day');
   history.replaceState(null,'',url);
   render();
-});
-
-const dateInput=document.getElementById('date-jump');
-const dateBtn=document.getElementById('date-jump-btn');
-const actions=document.getElementById('module-actions');
-dateBtn.addEventListener('click',()=>{
-  dateInput.value=isoDate(dateFor(selectedWeek,selectedDay));
-  let opened=false;
-  try{if(typeof dateInput.showPicker==='function'){dateInput.showPicker();opened=true}}catch(err){opened=false}
-  if(!opened){actions.classList.add('show-date');dateInput.focus()}
-});
-dateInput.addEventListener('blur',()=>actions.classList.remove('show-date'));
-dateInput.addEventListener('change',()=>{
-  actions.classList.remove('show-date');
-  if(!dateInput.value)return;
-  const [y,m,d]=dateInput.value.split('-').map(Number);
-  const date=new Date(Date.UTC(y,m-1,d));
-  const week=weekForDate(date),day=((date.getUTCDay()+6)%7)+1;
-  if(week<1||week>TOTAL_WEEKS){
-    const el=document.getElementById('picked-date');
-    el.classList.add('is-warn');
-    el.textContent=`所选日期不在第 1—${TOTAL_WEEKS} 教学周内`;
-    setTimeout(()=>{if(el.classList.contains('is-warn'))updatePickedDate()},2600);
-    return;
-  }
-  selectedWeek=week;selectedDay=day;
-  weekRoller.set(week-1);dayRoller.set(day-1);
-  syncURL();render();
 });
 
 window.addEventListener('load',()=>{weekRoller.remeasure();dayRoller.remeasure()});
