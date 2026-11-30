@@ -148,14 +148,18 @@ h1{font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin
 .class strong{display:block;font-size:13px;font-weight:700;color:#fff;letter-spacing:.01em}
 .class small{display:block;margin-top:4px;font-size:11.5px;color:rgba(255,255,255,.84);line-height:1.5}
 /* 同一课程在所有视图使用同一背景色。 */
-.class.history,.today-card.history{background:#245a78}
-.class.math,.today-card.math{background:#79501e}
-.class.english,.today-card.english{background:#285f91}
-.class.code,.today-card.code{background:#1f6154}
-.class.sport,.today-card.sport{background:#714874}
-.class.web,.today-card.web{background:#5d4d89}
-.class.guide,.today-card.guide{background:#755a33}
-.class.default,.today-card.default{background:#38566e}
+.class.history,.today-card.history,.tomorrow-row.history{background:#245a78}
+.class.math,.today-card.math,.tomorrow-row.math{background:#79501e}
+.class.english,.today-card.english,.tomorrow-row.english{background:#285f91}
+.class.code,.today-card.code,.tomorrow-row.code{background:#1f6154}
+.class.sport,.today-card.sport,.tomorrow-row.sport{background:#714874}
+.class.web,.today-card.web,.tomorrow-row.web{background:#5d4d89}
+.class.guide,.today-card.guide,.tomorrow-row.guide{background:#755a33}
+.class.default,.today-card.default,.tomorrow-row.default{background:#38566e}
+/* 明日课程行沿用课程主题色，并提高内文对比度。 */
+.tomorrow-row:is(.history,.math,.english,.code,.sport,.web,.guide,.default){border-color:rgba(255,255,255,.16);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.tomorrow-row:is(.history,.math,.english,.code,.sport,.web,.guide,.default) .tomorrow-time{color:#f4fbff}
+.tomorrow-row:is(.history,.math,.english,.code,.sport,.web,.guide,.default) .tomorrow-meta{color:rgba(255,255,255,.82)}
 
 /* ---------- 说明 ---------- */
 .details{margin-top:22px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text-2);font-size:12.5px;line-height:1.75}
@@ -337,7 +341,7 @@ function buildTomorrow(now=new Date()){
   }
   const listEl=node('div','tomorrow-list');
   for(const c of items){
-    const row=node('div','tomorrow-row');
+    const row=node('div','tomorrow-row '+tone(c.name));
     row.append(
       node('span','tomorrow-time',`${times[c.slot-1][0]} — ${times[c.slot-1][1]}`),
       node('span','tomorrow-name',c.name),
