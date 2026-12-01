@@ -1,14 +1,62 @@
-// 知识树数据源：页面每 2.5 秒读取本文件一次
+// 知识树数据源：由「知识树自动收录」写入，也可手动编辑
 // 新增节点时，把它挂到父节点的 children 数组里，页面会自动生长出分支
 window.KNOWLEDGE_TREE = {
-  id: "KT-000",
-  title: "知识树",
-  tags: ["根节点"],
-  definition: "个人知识树的根节点，所有知识分支的挂载基座；当前为空白骨架。",
-  attrs: [],
-  context: "2026-12-01 上线至 Compiling Space 工具箱，作为长期知识积累的实时视图。",
-  links: [],
-  status: "已验证",
-  updated: "2026-12-01",
-  children: []
+  "id": "KT-000",
+  "title": "知识树",
+  "tags": [
+    "根节点"
+  ],
+  "definition": "个人知识树的根节点，所有知识分支的挂载基座；当前为空白骨架。",
+  "attrs": [],
+  "context": "2026-12-01 上线至 Compiling Space 工具箱，作为长期知识积累的实时视图。",
+  "links": [],
+  "status": "已验证",
+  "updated": "2026-12-01",
+  "children": [
+    {
+      "id": "KT-001",
+      "title": "单片机",
+      "tags": [
+        "领域"
+      ],
+      "definition": "「单片机」相关知识点。",
+      "attrs": [],
+      "context": "自动创建的分类节点。",
+      "links": [],
+      "status": "已验证",
+      "updated": "2026-12-01",
+      "children": [
+        {
+          "id": "KT-002",
+          "title": "协议",
+          "tags": [
+            "子领域"
+          ],
+          "definition": "「协议」相关知识点。",
+          "attrs": [],
+          "context": "自动创建的分类节点。",
+          "links": [],
+          "status": "已验证",
+          "updated": "2026-12-01",
+          "children": [
+            {
+              "id": "KT-003",
+              "title": "SBUF 是什么",
+              "tags": [
+                "协议",
+                "DeepSeek"
+              ],
+              "definition": "SBUF 是 8051 单片机的串口数据缓冲寄存器。写 SBUF 表示发送数据，读 SBUF 表示接收数据；虽然共用一个地址，但物理上是两个独立的寄存器。",
+              "attrs": [],
+              "context": "来源 DeepSeek · 2026-12-01｜原始提问：SBUF 是什么？",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-01",
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
 };
