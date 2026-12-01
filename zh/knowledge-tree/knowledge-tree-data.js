@@ -53,6 +53,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-01",
               "children": []
+            },
+            {
+              "id": "KT-011",
+              "title": "SCON是什么",
+              "tags": [
+                "协议",
+                "Chatbox"
+              ],
+              "definition": "SCON是什么 在 8051 单片机中，SCON 是 Serial Control Register 的缩写，中文叫串行控制寄存器。 它用于控制和配置串口通信，地址通常是 98H，可按位访问。 位 名称 作用 SCON.7 SM0 串口工作方式选择 SCON.6 SM1 串口工作方式选择 SCON.5 SM2 多机通信控制 SCON.4 REN 允许串行接收 SCON.3 TB8 方式 2/3 中发送的第 9 位 SCON.2 RB8 …",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-01｜原始提问：SCON是什么",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-01",
+              "children": []
             }
           ]
         }
