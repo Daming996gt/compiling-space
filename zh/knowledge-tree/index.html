@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#101722" />
+<meta name="description" content="Compiling Space 工具箱：个人知识树实时视图，按分支结构展示知识节点。" />
+<link rel="icon" href="data:," />
+<title>知识树 · 实时视图 | Compiling Space</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#101722;
+    --card:#192331;
+    --line:#2b3948;
+    --line-strong:#3a4a58;
+    --text:#e8edf2;
+    --muted:#aab8c7;
+    --muted-2:#8fa2b0;
+    --accent:#83bde3;
+    --accent-strong:#b9dcf5;
+    --warn:#e0b072;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:radial-gradient(circle at 78% 8%,#22374a 0,transparent 34rem),var(--bg);
+    color:var(--text);overflow:hidden;display:flex;flex-direction:column;line-height:1.7;
+  }
+  a{color:inherit;text-decoration:none}
+  a:hover{color:var(--accent)}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{
+    position:relative;z-index:5;flex:0 0 72px;height:72px;
+    display:flex;align-items:center;gap:16px;padding:0 22px;
+    border-bottom:1px solid var(--line);
+    background:rgba(16,23,34,.82);backdrop-filter:blur(14px);
+  }
+  .back{
+    display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+    letter-spacing:.1em;color:var(--muted);white-space:nowrap;
+  }
+  .back:hover{color:var(--accent)}
+  .divider{width:1px;height:24px;background:var(--line)}
+  h1{margin:0;font-size:15px;font-weight:750;letter-spacing:.02em;white-space:nowrap}
+  .sub{font-size:10.5px;color:var(--muted-2);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+  .stats{display:flex;gap:8px;margin-left:4px}
+  .stat{
+    font-size:11.5px;color:var(--muted-2);padding:3px 9px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);white-space:nowrap;
+  }
+  .stat b{color:var(--text);font-weight:700;margin-right:3px}
+  .spacer{flex:1}
+  .search{position:relative;display:flex;align-items:center}
+  .search svg{position:absolute;left:10px;width:14px;height:14px;stroke:var(--muted-2);fill:none;stroke-width:1.8}
+  #search{
+    width:220px;padding:8px 12px 8px 31px;font:inherit;font-size:13px;color:var(--text);
+    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:9px;outline:none;
+    transition:border-color .2s,background .2s;
+  }
+  #search::placeholder{color:#6c8090}
+  #search:focus{border-color:var(--accent);background:rgba(255,255,255,.06)}
+  .live{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted-2);white-space:nowrap}
+  .live-dot{
+    width:7px;height:7px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 0 rgba(131,189,227,.65);animation:pulse 2.4s infinite;
+  }
+  #syncTime{font-variant-numeric:tabular-nums;color:#7c93a5}
+  .live.ping .live-dot{animation:pulse .9s 1}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(131,189,227,.55)}
+    70%{box-shadow:0 0 0 9px rgba(131,189,227,0)}
+    100%{box-shadow:0 0 0 0 rgba(131,189,227,0)}
+  }
+
+  main{position:relative;z-index:1;flex:1;display:flex;min-height:0}
+  #stage{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none}
+  #stage.grabbing{cursor:grabbing}
+  #stage::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(131,189,227,.13) 1px,transparent 1px);
+    background-size:26px 26px;opacity:.5;
+    mask-image:radial-gradient(80% 80% at 50% 45%,#000 35%,transparent 100%);
+    -webkit-mask-image:radial-gradient(80% 80% at 50% 45%,#000 35%,transparent 100%);
+  }
+  #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+  #links{position:absolute;left:0;top:0;overflow:visible}
+  .link{
+    fill:none;stroke:rgba(131,189,227,.30);stroke-width:1.6;stroke-linecap:round;
+    stroke-dasharray:5 5;animation:dash 26s linear infinite;
+  }
+  @keyframes dash{to{stroke-dashoffset:-220}}
+
+  .node{
+    position:absolute;width:214px;height:78px;padding:9px 12px;overflow:hidden;
+    border-radius:12px;cursor:pointer;
+    background:linear-gradient(165deg,#1d2938,#18222f);
+    border:1px solid var(--line);
+    box-shadow:0 12px 26px rgba(0,0,0,.32);
+    transition:left .6s cubic-bezier(.22,1,.36,1),top .6s cubic-bezier(.22,1,.36,1),
+               transform .18s ease,border-color .2s,box-shadow .25s,opacity .3s;
+    will-change:left,top;
+  }
+  .node:hover{transform:translateY(-3px);border-color:#4b7490}
+  .node.selected{
+    border-color:var(--accent);
+    box-shadow:0 0 0 1px rgba(131,189,227,.35),0 14px 32px rgba(0,0,0,.42);
+  }
+  .node.root{
+    background:linear-gradient(165deg,#27425a,#1b2b3a);
+    border-color:#4b7490;
+  }
+  .node.dim{opacity:.22;filter:saturate(.45)}
+  .node.hit{border-color:var(--accent-strong);box-shadow:0 0 26px rgba(131,189,227,.3)}
+  .node.enter{animation:pop .5s cubic-bezier(.22,1,.36,1) both}
+  .node.flash{animation:flash 1.3s ease-out 1}
+  .node.leave{opacity:0;transform:scale(.94)}
+  @keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+  @keyframes flash{
+    0%{box-shadow:0 0 0 0 rgba(131,189,227,.6),0 12px 26px rgba(0,0,0,.32)}
+    100%{box-shadow:0 0 0 20px rgba(131,189,227,0),0 12px 26px rgba(0,0,0,.32)}
+  }
+  .node-head{display:flex;align-items:center;gap:6px;height:14px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:0 0 6px;box-shadow:0 0 8px rgba(131,189,227,.6)}
+  .dot.warn{background:var(--warn);box-shadow:0 0 8px rgba(224,176,114,.6)}
+  .node-id{font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.08em;color:var(--muted-2)}
+  .node-title{
+    margin-top:5px;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .node-tags{display:flex;gap:5px;margin-top:6px;overflow:hidden}
+  .tag{
+    font-size:10px;color:#a9c4d8;padding:1px 7px;border-radius:999px;
+    border:1px solid rgba(131,189,227,.22);background:rgba(131,189,227,.07);white-space:nowrap;
+  }
+
+  .controls{position:absolute;left:18px;bottom:18px;display:flex;gap:8px;z-index:3}
+  .controls button{
+    width:36px;height:36px;border-radius:9px;cursor:pointer;
+    border:1px solid var(--line);background:#192331;color:var(--text);
+    font-size:16px;line-height:1;transition:background .2s,border-color .2s;
+  }
+  .controls button:hover{background:#22303f;border-color:#4b7490;color:var(--accent-strong)}
+  .hint{
+    position:absolute;left:50%;bottom:26px;transform:translateX(-50%);
+    font-size:12px;color:#7c93a5;text-align:center;line-height:1.7;
+    pointer-events:none;z-index:3;
+  }
+  .hint b{color:#a9c4d8;font-weight:500}
+
+  aside{
+    width:336px;flex:0 0 336px;padding:22px;overflow-y:auto;
+    border-left:1px solid var(--line);background:rgba(13,20,29,.62);
+  }
+  aside::-webkit-scrollbar{width:6px}
+  aside::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:3px}
+  .empty{margin-top:32vh;text-align:center;font-size:13px;color:#7c93a5;line-height:2}
+  .empty span{font-size:12px;color:#61758a}
+  .p-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .p-id{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.1em;color:var(--accent)}
+  .p-status{
+    font-size:10.5px;padding:2px 9px;border-radius:999px;
+    color:var(--accent);border:1px solid rgba(131,189,227,.32);background:rgba(131,189,227,.08);
+  }
+  .p-status.warn{color:var(--warn);border-color:rgba(224,176,114,.32);background:rgba(224,176,114,.08)}
+  aside h2{margin:12px 0 10px;font-size:19px;font-weight:750;line-height:1.35}
+  .p-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .p-block{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+  .p-block h3{
+    margin:0 0 8px;font-size:10.5px;font-weight:700;color:#7c93a5;
+    letter-spacing:.16em;text-transform:uppercase;
+  }
+  .p-block p{margin:0;font-size:13px;line-height:1.85;color:var(--muted)}
+  .p-block ul{margin:0;padding-left:16px;font-size:13px;line-height:1.9;color:var(--muted)}
+  .p-links{display:flex;flex-wrap:wrap;gap:6px}
+  .p-links span{
+    font-size:11.5px;color:var(--accent);padding:2px 9px;border-radius:6px;
+    border:1px solid rgba(131,189,227,.28);background:rgba(131,189,227,.07);
+  }
+  .p-foot{margin-top:20px;font-size:11px;color:#61758a}
+
+  @media (max-width:1040px){
+    .sub{display:none}
+    .stat{display:none}
+  }
+  @media (max-width:880px){
+    main{flex-direction:column}
+    aside{width:100%;flex:0 0 42%;border-left:none;border-top:1px solid var(--line)}
+    .empty{margin-top:8vh}
+    .back span{display:none}
+    #search{width:140px}
+    header{gap:10px;padding:0 14px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../">← <span>COMPILING SPACE</span></a>
+  <span class="divider" aria-hidden="true"></span>
+  <h1>知识树</h1>
+  <span class="sub">Knowledge Tree</span>
+  <div class="stats">
+    <span class="stat"><b id="nodeCount">1</b>节点</span>
+    <span class="stat"><b id="depthCount">1</b>层</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+    <input id="search" type="text" placeholder="搜索节点 / 标签" autocomplete="off" />
+  </div>
+  <div class="live" id="liveBadge">
+    <span class="live-dot"></span>
+    <span>实时同步</span>
+    <span id="syncTime">--:--:--</span>
+  </div>
+</header>
+
+<main>
+  <div id="stage">
+    <div id="world">
+      <svg id="links" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="nodes"></div>
+    </div>
+    <div class="controls">
+      <button id="zoomIn" title="放大" aria-label="放大">+</button>
+      <button id="zoomOut" title="缩小" aria-label="缩小">−</button>
+      <button id="resetView" title="居中显示" aria-label="居中显示">⤢</button>
+    </div>
+    <div class="hint" id="hint">知识树尚未长出分支<br><b>新知识点会自动挂载并在此生长</b></div>
+  </div>
+  <aside id="panel"></aside>
+</main>
+
+<script src="knowledge-tree-data.js"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const world = document.getElementById('world');
+  const svg = document.getElementById('links');
+  const nodesLayer = document.getElementById('nodes');
+  const panel = document.getElementById('panel');
+  const search = document.getElementById('search');
+  const syncTime = document.getElementById('syncTime');
+  const liveBadge = document.getElementById('liveBadge');
+  const hint = document.getElementById('hint');
+  const nodeCount = document.getElementById('nodeCount');
+  const depthCount = document.getElementById('depthCount');
+
+  const COL = 272, CARD_W = 214, CARD_H = 78, PAD = 90;
+  const FALLBACK = {
+    id:"KT-000", title:"知识树", tags:["根节点"],
+    definition:"个人知识树的根节点，所有知识分支的挂载基座；当前为空白骨架。",
+    attrs:[], context:"未找到 knowledge-tree-data.js，正在显示内置占位数据。",
+    links:[], status:"已验证", updated:"2026-12-01", children:[]
+  };
+
+  const els = new Map();
+  let tree = null, nodesById = new Map();
+  let bounds = { w: 300, h: 200 };
+  let selectedId = null, zoom = 1, panX = 0, panY = 0, centered = false;
+  let lastSig = '', dragging = false, sx = 0, sy = 0;
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  function layout(node, depth, out, counter){
+    const kids = node.children || [];
+    let y;
+    if(!kids.length){
+      y = counter.v * 100;
+      counter.v++;
+    }else{
+      const ys = kids.map(k => layout(k, depth + 1, out, counter));
+      y = (ys[0] + ys[ys.length - 1]) / 2;
+    }
+    out.push({ node, depth, x: depth * COL, y });
+    return y;
+  }
+
+  function render(before){
+    const items = [];
+    layout(tree, 0, items, { v: 0 });
+    nodesById = new Map(items.map(it => [it.node.id, it.node]));
+
+    const minY = Math.min.apply(null, items.map(it => it.y - CARD_H / 2));
+    const maxY = Math.max.apply(null, items.map(it => it.y + CARD_H / 2));
+    const maxX = Math.max.apply(null, items.map(it => it.x + CARD_W));
+    const shiftY = PAD - minY, shiftX = PAD;
+    bounds = { w: maxX + PAD * 2, h: (maxY - minY) + PAD * 2 };
+
+    svg.setAttribute('width', bounds.w);
+    svg.setAttribute('height', bounds.h);
+    svg.setAttribute('viewBox', '0 0 ' + bounds.w + ' ' + bounds.h);
+
+    let paths = '';
+    items.forEach(it => {
+      (it.node.children || []).forEach(child => {
+        const ci = items.find(x => x.node.id === child.id);
+        if(!ci) return;
+        const x1 = it.x + CARD_W + shiftX, y1 = it.y + shiftY;
+        const x2 = ci.x + shiftX, y2 = ci.y + shiftY;
+        const dx = Math.max(42, COL * 0.44);
+        paths += '<path class="link" d="M' + x1 + ',' + y1 +
+                 ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2 + '" />';
+      });
+    });
+    svg.innerHTML = paths;
+
+    const ids = new Set();
+    let maxDepth = 0;
+
+    items.forEach(it => {
+      const n = it.node, id = n.id;
+      ids.add(id);
+      maxDepth = Math.max(maxDepth, it.depth);
+
+      let el = els.get(id);
+      if(!el){
+        el = document.createElement('div');
+        el.className = 'node enter';
+        el.dataset.id = id;
+        el.innerHTML = '<div class="node-head"><span class="dot"></span><span class="node-id"></span></div>' +
+                       '<div class="node-title"></div><div class="node-tags"></div>';
+        el.addEventListener('click', function(e){ e.stopPropagation(); select(id); });
+        nodesLayer.appendChild(el);
+        els.set(id, el);
+        if(before && before.size && !before.has(id)) el.classList.add('flash');
+      }
+
+      el.classList.toggle('root', it.depth === 0);
+      el.querySelector('.node-id').textContent = n.id || '';
+      el.querySelector('.node-title').textContent = n.title || '未命名节点';
+      el.querySelector('.node-title').title = n.title || '';
+      el.querySelector('.dot').className = 'dot' + (n.status === '待验证' ? ' warn' : '');
+      el.querySelector('.node-tags').innerHTML = (n.tags || []).slice(0, 3)
+        .map(t => '<span class="tag">' + esc(t) + '</span>').join('');
+      el.style.left = (it.x + shiftX) + 'px';
+      el.style.top = (it.y - CARD_H / 2 + shiftY) + 'px';
+      el.classList.toggle('selected', id === selectedId);
+    });
+
+    els.forEach((el, id) => {
+      if(!ids.has(id)){
+        el.classList.add('leave');
+        setTimeout(() => { el.remove(); els.delete(id); }, 320);
+      }
+    });
+
+    nodeCount.textContent = items.length;
+    depthCount.textContent = maxDepth + 1;
+    hint.style.display = items.length <= 1 ? 'block' : 'none';
+
+    applySearch();
+    if(!centered){ centerView(); centered = true; }
+    applyTransform();
+  }
+
+  function applyTransform(){
+    world.style.transform = 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
+  }
+
+  function centerView(){
+    panX = (stage.clientWidth - bounds.w * zoom) / 2;
+    panY = (stage.clientHeight - bounds.h * zoom) / 2;
+  }
+
+  function renderPanel(){
+    const n = selectedId ? nodesById.get(selectedId) : null;
+    if(!n){
+      panel.innerHTML = '<div class="empty">点击任一节点查看详情<br><span>知识点会按层级挂载成树</span></div>';
+      return;
+    }
+    const block = (label, val) => val
+      ? '<div class="p-block"><h3>' + label + '</h3><p>' + esc(val) + '</p></div>' : '';
+    const attrs = (n.attrs && n.attrs.length)
+      ? '<div class="p-block"><h3>核心属性</h3><ul>' + n.attrs.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' : '';
+    const links = (n.links && n.links.length)
+      ? '<div class="p-block"><h3>关联</h3><div class="p-links">' + n.links.map(l => '<span>' + esc(l) + '</span>').join('') + '</div></div>' : '';
+    const kids = (n.children && n.children.length)
+      ? '<div class="p-block"><h3>子节点 · ' + n.children.length + '</h3><p>' +
+        esc(n.children.map(c => c.title).join(' / ')) + '</p></div>' : '';
+
+    panel.innerHTML =
+      '<div class="p-top"><span class="p-id">' + esc(n.id) + '</span>' +
+      '<span class="p-status' + (n.status === '待验证' ? ' warn' : '') + '">' + esc(n.status || '已验证') + '</span></div>' +
+      '<h2>' + esc(n.title) + '</h2>' +
+      '<div class="p-tags">' + (n.tags || []).map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' +
+      block('定义', n.definition) + attrs + block('来源语境', n.context) + links + kids +
+      (n.updated ? '<div class="p-foot">最近更新 ' + esc(n.updated) + '</div>' : '');
+  }
+
+  function select(id){
+    selectedId = id;
+    els.forEach((el, k) => el.classList.toggle('selected', k === id));
+    renderPanel();
+  }
+
+  function applySearch(){
+    const q = search.value.trim().toLowerCase();
+    els.forEach((el, id) => {
+      const n = nodesById.get(id) || {};
+      const hay = (id + ' ' + (n.title || '') + ' ' + (n.tags || []).join(' ')).toLowerCase();
+      el.classList.toggle('dim', !!q && hay.indexOf(q) === -1);
+      el.classList.toggle('hit', !!q && hay.indexOf(q) !== -1);
+    });
+  }
+
+  function loadData(){
+    return new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = 'knowledge-tree-data.js?t=' + Date.now();
+      s.onload = function(){ const d = window.KNOWLEDGE_TREE; s.remove(); resolve(d || null); };
+      s.onerror = function(){ s.remove(); resolve(null); };
+      document.head.appendChild(s);
+    });
+  }
+
+  async function sync(){
+    const d = await loadData();
+    if(!d) return;
+    const sig = JSON.stringify(d);
+    if(sig === lastSig) return;
+    const before = new Set(els.keys());
+    tree = d;
+    lastSig = sig;
+    render(before);
+    renderPanel();
+    syncTime.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    liveBadge.classList.add('ping');
+    setTimeout(() => liveBadge.classList.remove('ping'), 900);
+  }
+
+  stage.addEventListener('pointerdown', function(e){
+    if(e.target.closest('.node')) return;
+    dragging = true;
+    sx = e.clientX - panX;
+    sy = e.clientY - panY;
+    stage.classList.add('grabbing');
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    panX = e.clientX - sx;
+    panY = e.clientY - sy;
+    applyTransform();
+  });
+  stage.addEventListener('pointerup', function(){ dragging = false; stage.classList.remove('grabbing'); });
+  stage.addEventListener('pointercancel', function(){ dragging = false; stage.classList.remove('grabbing'); });
+
+  stage.addEventListener('wheel', function(e){
+    e.preventDefault();
+    const rect = stage.getBoundingClientRect();
+    const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+    const nz = clamp(zoom * Math.exp(-e.deltaY * 0.0014), 0.35, 2.2);
+    panX = cx - (cx - panX) * (nz / zoom);
+    panY = cy - (cy - panY) * (nz / zoom);
+    zoom = nz;
+    applyTransform();
+  }, { passive: false });
+
+  function zoomBy(f){
+    const cx = stage.clientWidth / 2, cy = stage.clientHeight / 2;
+    const nz = clamp(zoom * f, 0.35, 2.2);
+    panX = cx - (cx - panX) * (nz / zoom);
+    panY = cy - (cy - panY) * (nz / zoom);
+    zoom = nz;
+    applyTransform();
+  }
+  document.getElementById('zoomIn').addEventListener('click', () => zoomBy(1.2));
+  document.getElementById('zoomOut').addEventListener('click', () => zoomBy(1 / 1.2));
+  document.getElementById('resetView').addEventListener('click', function(){
+    zoom = 1;
+    centerView();
+    applyTransform();
+  });
+
+  search.addEventListener('input', applySearch);
+  window.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ selectedId = null; els.forEach(el => el.classList.remove('selected')); renderPanel(); }
+  });
+
+  (async function boot(){
+    const d = await loadData();
+    tree = d || FALLBACK;
+    lastSig = JSON.stringify(tree);
+    render(new Set());
+    renderPanel();
+    syncTime.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    setInterval(sync, 2500);
+  })();
+})();
+</script>
+</body>
+</html>
