@@ -57,6 +57,51 @@ window.KNOWLEDGE_TREE = {
           ]
         }
       ]
+    },
+    {
+      "id": "KT-004",
+      "title": "C 语言",
+      "tags": [
+        "领域"
+      ],
+      "definition": "「C 语言」相关知识点。",
+      "attrs": [],
+      "context": "自动创建的分类节点。",
+      "links": [],
+      "status": "已验证",
+      "updated": "2026-12-01",
+      "children": [
+        {
+          "id": "KT-005",
+          "title": "指针与内存",
+          "tags": [
+            "子领域"
+          ],
+          "definition": "「指针与内存」相关知识点。",
+          "attrs": [],
+          "context": "自动创建的分类节点。",
+          "links": [],
+          "status": "已验证",
+          "updated": "2026-12-01",
+          "children": [
+            {
+              "id": "KT-006",
+              "title": "RAM 是什么",
+              "tags": [
+                "指针与内存",
+                "Chatbox"
+              ],
+              "definition": "RAM 是 Random Access Memory 的缩写，中文叫随机存取存储器，通常也称为内存。作用是临时存放正在运行的程序和数据，让 CPU 能快速读取和处理信息；电脑关机或断电后，RAM 中的数据会消失。RAM 越大可以同时运行更多程序，处理大型文件更顺畅；RAM 越快，数据传输效率越高，但实际体验还取决于 CPU、硬盘等硬件。RAM 是临时、快速的工作空间，硬盘是长期保存文件的存储空间。",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-01｜原始提问：RAM 是什么",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-01",
+              "children": []
+            }
+          ]
+        }
+      ]
     }
   ]
 };
