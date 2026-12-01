@@ -59,35 +59,6 @@ window.KNOWLEDGE_TREE = {
       ]
     },
     {
-      "id": "KT-004",
-      "title": "C 语言",
-      "tags": [
-        "领域"
-      ],
-      "definition": "「C 语言」相关知识点。",
-      "attrs": [],
-      "context": "自动创建的分类节点。",
-      "links": [],
-      "status": "已验证",
-      "updated": "2026-12-01",
-      "children": [
-        {
-          "id": "KT-005",
-          "title": "指针与内存",
-          "tags": [
-            "子领域"
-          ],
-          "definition": "「指针与内存」相关知识点。",
-          "attrs": [],
-          "context": "自动创建的分类节点。",
-          "links": [],
-          "status": "已验证",
-          "updated": "2026-12-01",
-          "children": []
-        }
-      ]
-    },
-    {
       "id": "KT-006",
       "title": "计算机基础",
       "tags": [
@@ -114,7 +85,7 @@ window.KNOWLEDGE_TREE = {
           "updated": "2026-12-01",
           "children": [
             {
-              "id": "KT-006",
+              "id": "KT-008",
               "title": "RAM 是什么",
               "tags": [
                 "指针与内存",
