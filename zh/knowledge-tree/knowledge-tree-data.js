@@ -83,6 +83,35 @@ window.KNOWLEDGE_TREE = {
           "links": [],
           "status": "已验证",
           "updated": "2026-12-01",
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "KT-006",
+      "title": "计算机基础",
+      "tags": [
+        "领域"
+      ],
+      "definition": "「计算机基础」相关知识点。",
+      "attrs": [],
+      "context": "自动创建的分类节点。",
+      "links": [],
+      "status": "已验证",
+      "updated": "2026-12-01",
+      "children": [
+        {
+          "id": "KT-007",
+          "title": "硬件",
+          "tags": [
+            "子领域"
+          ],
+          "definition": "「硬件」相关知识点。",
+          "attrs": [],
+          "context": "自动创建的分类节点。",
+          "links": [],
+          "status": "已验证",
+          "updated": "2026-12-01",
           "children": [
             {
               "id": "KT-006",
