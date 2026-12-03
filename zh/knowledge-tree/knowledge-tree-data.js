@@ -203,6 +203,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-03",
               "children": []
+            },
+            {
+              "id": "KT-016",
+              "title": "实验三的目的 1. 熟悉 Packet Tracer 中路由器与…",
+              "tags": [
+                "指针与内存",
+                "Chatbox"
+              ],
+              "definition": "实验三的目的 1. 熟悉 Packet Tracer 中路由器与 PC 的连接方法。 2. 掌握通过 PC 的终端使用 Console 线登录路由器的方法。 3. 熟悉 Cisco IOS 的基本操作模式及常用配置命令。 4. 掌握路由器接口 IP 地址配置和接口启用方法。 5. 学会查看路由器配置，并通过连通性测试检查配置是否正确。 实验三的要求 1. 按照实验拓扑连接一台路由器和一台 PC，分别完成 Console 管理连接和网络接…",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-03｜原始提问：实验三的目的 1. 熟悉 Packet Tracer 中路由器与 PC 的连接方法。 2. 掌握通过 PC 的终端使用",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-03",
+              "children": []
             }
           ]
         }
