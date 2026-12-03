@@ -233,6 +233,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-03",
               "children": []
+            },
+            {
+              "id": "KT-018",
+              "title": "实验目的 1. 熟悉在 Packet Tracer 中搭建由 P…",
+              "tags": [
+                "指针与内存",
+                "Chatbox"
+              ],
+              "definition": "实验目的 1. 熟悉在 Packet Tracer 中搭建由 PC、交换机、路由器和服务器组成的网络拓扑。 2. 理解 DHCP 自动分配 IP 地址的工作原理，掌握 DHCP 服务器和地址池的基本配置方法。 3. 理解 DHCP 请求跨网段传输时需要中继的原因，掌握路由器 ip helper-address 命令的作用。 4. 掌握路由器接口地址和静态路由的配置方法，理解路由可达性对跨网段通信的影响。 5. 理解 NAT 与 PAT …",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-03｜原始提问：实验目的 1. 熟悉在 Packet Tracer 中搭建由 PC、交换机、路由器和服务器组成的网络拓扑。 2. 理解",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-03",
+              "children": []
             }
           ]
         }
