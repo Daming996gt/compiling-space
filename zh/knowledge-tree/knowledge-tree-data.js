@@ -267,6 +267,36 @@ window.KNOWLEDGE_TREE = {
           ]
         }
       ]
+    },
+    {
+      "id": "KT-020",
+      "title": "待分类",
+      "tags": [
+        "领域"
+      ],
+      "definition": "「待分类」相关知识点。",
+      "attrs": [],
+      "context": "自动创建的分类节点。",
+      "links": [],
+      "status": "已验证",
+      "updated": "2026-12-03",
+      "children": [
+        {
+          "id": "KT-021",
+          "title": "添加一个Ai对话功能（按钮- 类似Ai客服）点击之后弹出对话窗口…",
+          "tags": [
+            "待分类",
+            "Trae"
+          ],
+          "definition": "添加一个Ai对话功能（按钮- 类似Ai客服）点击之后弹出对话窗口、",
+          "attrs": [],
+          "context": "来源 Trae · 2026-12-03｜原始提问：添加一个Ai对话功能（按钮- 类似Ai客服）点击之后弹出对话窗口、",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-03",
+          "children": []
+        }
+      ]
     }
   ]
 };
