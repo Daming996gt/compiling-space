@@ -188,6 +188,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-03",
               "children": []
+            },
+            {
+              "id": "KT-015",
+              "title": "本次实验围绕交换机的基本配置和 VLAN 划分展开。场景 A 使…",
+              "tags": [
+                "指针与内存",
+                "Chatbox"
+              ],
+              "definition": "本次实验围绕交换机的基本配置和 VLAN 划分展开。场景 A 使用一台交换机连接多台 PC，拓扑中将主机分为 VLAN 10、VLAN 20 和 VLAN 30 三组。实验记录显示，在划分 VLAN 前，各主机默认属于 VLAN 1，配置好同一网段的 IP 地址后可以互通。划分 VLAN 后，即使主机仍连接在同一台交换机上，不同 VLAN 之间也会受到二层隔离；同一 VLAN 的主机则应能够通信。这说明 VLAN 是按交换机端口进行逻辑…",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-03｜原始提问：本次实验围绕交换机的基本配置和 VLAN 划分展开。场景 A 使用一台交换机连接多台 PC，拓扑中将主机分为 VLAN",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-03",
+              "children": []
             }
           ]
         }
