@@ -295,6 +295,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-03",
           "children": []
+        },
+        {
+          "id": "KT-022",
+          "title": "sk-8e4e1fbb83ed61b6b8ed1f303a515…",
+          "tags": [
+            "待分类",
+            "Chatbox"
+          ],
+          "definition": "sk-8e4e1fbb83ed61b6b8ed1f303a5156294408db745ba006130ab12f12baa95b43",
+          "attrs": [],
+          "context": "来源 Chatbox · 2026-12-03｜原始提问：sk-8e4e1fbb83ed61b6b8ed1f303a5156294408db745ba006130ab12f12b",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-03",
+          "children": []
         }
       ]
     }
