@@ -248,6 +248,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-03",
               "children": []
+            },
+            {
+              "id": "KT-019",
+              "title": "本次实验围绕 DHCP 自动分配地址和 NAT/PAT 地址转换…",
+              "tags": [
+                "指针与内存",
+                "Chatbox"
+              ],
+              "definition": "本次实验围绕 DHCP 自动分配地址和 NAT/PAT 地址转换展开。在 DHCP 部分，按照实验拓扑将多台 PC 分别接入两个局域网，并通过路由器连接远端服务器。由于 DHCP 客户端发出的地址请求通常是广播报文，不能直接跨越路由器，因此需要在连接客户端网段的路由器接口上配置 ip helper-address，将请求转发给位于 192.168.3.0/24 网段的 DHCP 服务器。同时，两台路由器还需要配置正确的接口地址和静态路由…",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-03｜原始提问：本次实验围绕 DHCP 自动分配地址和 NAT/PAT 地址转换展开。在 DHCP 部分，按照实验拓扑将多台 PC 分别",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-03",
+              "children": []
             }
           ]
         }
