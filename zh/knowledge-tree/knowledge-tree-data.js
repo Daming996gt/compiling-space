@@ -218,6 +218,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-03",
               "children": []
+            },
+            {
+              "id": "KT-017",
+              "title": "本次实验通过 Packet Tracer 搭建了 PC 与路由器…",
+              "tags": [
+                "指针与内存",
+                "Chatbox"
+              ],
+              "definition": "本次实验通过 Packet Tracer 搭建了 PC 与路由器相连的拓扑，并分别使用 Console 连接和网络连接进行路由器管理。Console 连接不依赖路由器接口的 IP 地址，适合设备的首次配置；Telnet 则需要先为路由器接口和 PC 配置同一网段的 IP 地址，确保接口已启用、网络连通，并正确配置 VTY 登录参数，才能进行远程访问。两种方式的对比使我理解了带外管理与带内管理的区别。 在配置过程中，我练习了进入 Cisc…",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-03｜原始提问：本次实验通过 Packet Tracer 搭建了 PC 与路由器相连的拓扑，并分别使用 Console 连接和网络连接进",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-03",
+              "children": []
             }
           ]
         }
