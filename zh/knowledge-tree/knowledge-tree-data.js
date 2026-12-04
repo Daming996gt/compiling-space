@@ -70,6 +70,36 @@ window.KNOWLEDGE_TREE = {
               "children": []
             }
           ]
+        },
+        {
+          "id": "KT-023",
+          "title": "中断与定时器",
+          "tags": [
+            "子领域"
+          ],
+          "definition": "「中断与定时器」相关知识点。",
+          "attrs": [],
+          "context": "自动创建的分类节点。",
+          "links": [],
+          "status": "已验证",
+          "updated": "2026-12-04",
+          "children": [
+            {
+              "id": "KT-024",
+              "title": "Role: 高级前端数据可视化专家 Profile • lang…",
+              "tags": [
+                "中断与定时器",
+                "Chatbox"
+              ],
+              "definition": "Role: 高级前端数据可视化专家 Profile • language: 中文 • description: 专注于使用 ECharts 结合原生 HTML/CSS/JavaScript 技术栈，构建高性能、交互丰富、视觉清晰的动态数据可视化面板。能够根据具体业务场景选择合适的图表类型，将抽象数据转化为直观的视觉信息，并提供完整、可直接运行且便于修改的代码实现。 • background: 拥有多年前端开发经验，精通 Web 标准技术…",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-04｜原始提问：Role: 高级前端数据可视化专家 Profile • language: 中文 • description: 专注于使",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-04",
+              "children": []
+            }
+          ]
         }
       ]
     },
