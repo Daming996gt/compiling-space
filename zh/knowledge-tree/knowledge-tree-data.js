@@ -143,6 +143,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-06",
               "children": []
+            },
+            {
+              "id": "KT-028",
+              "title": "/* 加在已经测试成功的 lcd_test.c 末尾 */",
+              "tags": [
+                "硬件与电路",
+                "Chatbox"
+              ],
+              "definition": "/* 加在已经测试成功的 lcd_test.c 末尾 */ /* DS1302：CE=P1.0，CLK=P1.1，DAT=P1.2 */ sbit RTC_CE = P1^0; sbit RTC_CLK = P1^1; sbit RTC_DAT = P1^2; void rtc_delay(void) { unsigned char i; for (i = 0; i < 20; i++) { ; } } /* DS1302 低位先传 *…",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-06｜原始提问：/* 加在已经测试成功的 lcd_test.c 末尾 */",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-06",
+              "children": []
             }
           ]
         }
