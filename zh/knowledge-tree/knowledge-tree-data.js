@@ -100,6 +100,36 @@ window.KNOWLEDGE_TREE = {
               "children": []
             }
           ]
+        },
+        {
+          "id": "KT-025",
+          "title": "硬件与电路",
+          "tags": [
+            "子领域"
+          ],
+          "definition": "「硬件与电路」相关知识点。",
+          "attrs": [],
+          "context": "自动创建的分类节点。",
+          "links": [],
+          "status": "已验证",
+          "updated": "2026-12-06",
+          "children": [
+            {
+              "id": "KT-026",
+              "title": "#include <REG51.H>",
+              "tags": [
+                "硬件与电路",
+                "Chatbox"
+              ],
+              "definition": "#include <REG51.H> sbit LED = P1^6; void main(void) { LED = 0; // P1.6 输出低电平，点亮 LED while (1); }",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-06｜原始提问：#include <REG51.H>",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-06",
+              "children": []
+            }
+          ]
         }
       ]
     },
