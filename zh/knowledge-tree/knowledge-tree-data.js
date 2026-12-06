@@ -98,6 +98,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-04",
               "children": []
+            },
+            {
+              "id": "KT-027",
+              "title": "#include <REG52.H>",
+              "tags": [
+                "中断与定时器",
+                "Chatbox"
+              ],
+              "definition": "#include <REG52.H> /* * 小药伴：STC89C516RD+ + LCD1602 + DS1302 * 晶振：12 MHz * * LCD1602：8 位并口，D0~D7 接 P2.0~P2.7 * LCD RS -> P3.2，E -> P3.3，RW -> GND * * DS1302：CE -> P1.0，CLK -> P1.1，DAT -> P1.2 * * 蜂鸣器 IN -> P1.3 * 设置键 -> P…",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-06｜原始提问：#include <REG52.H>",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-06",
+              "children": []
             }
           ]
         },
