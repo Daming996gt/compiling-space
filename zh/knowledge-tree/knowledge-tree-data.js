@@ -475,6 +475,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-03",
           "children": []
+        },
+        {
+          "id": "KT-034",
+          "title": "t=a[i]",
+          "tags": [
+            "待分类",
+            "千问"
+          ],
+          "definition": "t=a[i]; a[i]=a[min]; a[min]=t;",
+          "attrs": [],
+          "context": "来源 千问 · 2026-12-07｜原始提问：t=a[i];",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-07",
+          "children": []
         }
       ]
     }
