@@ -400,6 +400,36 @@ window.KNOWLEDGE_TREE = {
               "children": []
             }
           ]
+        },
+        {
+          "id": "KT-032",
+          "title": "数组与字符串",
+          "tags": [
+            "子领域"
+          ],
+          "definition": "「数组与字符串」相关知识点。",
+          "attrs": [],
+          "context": "自动创建的分类节点。",
+          "links": [],
+          "status": "已验证",
+          "updated": "2026-12-07",
+          "children": [
+            {
+              "id": "KT-033",
+              "title": "strcpy(t, a[i])",
+              "tags": [
+                "数组与字符串",
+                "千问"
+              ],
+              "definition": "strcpy(t, a[i]); 21 strcpy(a[i], a[min]); 22 strcpy(a[min], t);",
+              "attrs": [],
+              "context": "来源 千问 · 2026-12-07｜原始提问：strcpy(t, a[i]);",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-07",
+              "children": []
+            }
+          ]
         }
       ]
     },
