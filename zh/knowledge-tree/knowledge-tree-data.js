@@ -278,6 +278,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-07",
               "children": []
+            },
+            {
+              "id": "KT-059",
+              "title": "系统已完整跑通并逐项检查完毕。以下是结果",
+              "tags": [
+                "硬件",
+                "Trae"
+              ],
+              "definition": "系统已完整跑通并逐项检查完毕。以下是结果。 ## 一、服务运行状态 组件 状态 说明 MySQL 8.0.28 运行中，3306 库 snow_valley，14 张表 后端 Spring Boot (jar) 运行中，8080 /api/v1/health → UP，日志 0 条 ERROR 微信开发者工具 运行中 项目已导入并编译，首页正常渲染 数据完整性 正常 6 区域 / 12 景点 / 18 客流快照 / 36 排队记录 / …",
+              "attrs": [],
+              "context": "来源 Trae · 2026-12-10｜原始提问：系统已完整跑通并逐项检查完毕。以下是结果。",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-10",
+              "children": []
             }
           ]
         }
