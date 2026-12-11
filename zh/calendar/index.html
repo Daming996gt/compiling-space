@@ -1636,7 +1636,7 @@
     const record = getRecord(state.selectedKey);
     const saved = record ? record.content : '';
     if (contentEl.value.trim() === saved) {
-      statusEl.textContent = record ? '已保存' : '暂无记录';
+      statusEl.textContent = record ? '已保存' : '今日小记';
       statusEl.classList.remove('dirty');
     } else {
       statusEl.textContent = '● 未保存';
