@@ -851,6 +851,26 @@
 
   .guestbook-placeholder strong { color: #bcccd8; font-weight: 650; }
 
+  .guestbook-refresh {
+    margin-left: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    padding: 2px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+
+  .guestbook-refresh:hover { color: var(--accent); border-color: var(--accent); }
+
+  .guestbook-refresh.is-busy {
+    opacity: .55;
+    pointer-events: none;
+  }
+
   .guestbook .giscus { margin: 0; }
 
   .guestbook .giscus-frame { width: 100%; border: none; }
@@ -1130,6 +1150,7 @@
     <div class="guestbook-head">
       <h2 class="guestbook-title">留言条</h2>
       <p class="guestbook-desc">看到这里的话，留句话给我吧</p>
+      <button class="guestbook-refresh" type="button" id="btnGuestRefresh" aria-label="刷新留言">⟳ 刷新留言</button>
     </div>
     <div class="guestbook-body" id="guestbook"></div>
   </section>
@@ -2282,35 +2303,59 @@
   };
 
   var mount = document.getElementById('guestbook');
+  var btnRefresh = document.getElementById('btnGuestRefresh');
   if (!mount) return;
 
-  if (!GISCUS_CONFIG.categoryId) {
+  function showPlaceholder() {
     mount.innerHTML =
       '<div class="guestbook-placeholder">' +
         '<strong>留言板还在接线中</strong>' +
         '<span>稍后再来看看～</span>' +
       '</div>';
-    console.info('[留言条] 尚未配置 giscus：按 index.html 末尾注释补上 categoryId 即可启用。');
-    return;
   }
 
-  var s = document.createElement('script');
-  s.src = 'https://giscus.app/client.js';
-  s.async = true;
-  s.crossOrigin = 'anonymous';
-  s.setAttribute('data-repo', GISCUS_CONFIG.repo);
-  s.setAttribute('data-repo-id', GISCUS_CONFIG.repoId);
-  s.setAttribute('data-category', GISCUS_CONFIG.category);
-  s.setAttribute('data-category-id', GISCUS_CONFIG.categoryId);
-  s.setAttribute('data-mapping', GISCUS_CONFIG.mapping);
-  s.setAttribute('data-strict', '0');
-  s.setAttribute('data-reactions-enabled', '1');
-  s.setAttribute('data-emit-metadata', '0');
-  s.setAttribute('data-input-position', 'top');
-  s.setAttribute('data-theme', GISCUS_CONFIG.theme);
-  s.setAttribute('data-lang', GISCUS_CONFIG.lang);
-  s.setAttribute('data-loading', 'lazy');
-  mount.appendChild(s);
+  // 重新挂载 giscus，拉取最新留言；「刷新留言」按钮也走这里
+  function mountGiscus() {
+    mount.innerHTML = '';
+
+    if (!GISCUS_CONFIG.categoryId) {
+      showPlaceholder();
+      console.info('[留言条] 尚未配置 giscus：按 index.html 末尾注释补上 categoryId 即可启用。');
+      return;
+    }
+
+    var s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.setAttribute('data-repo', GISCUS_CONFIG.repo);
+    s.setAttribute('data-repo-id', GISCUS_CONFIG.repoId);
+    s.setAttribute('data-category', GISCUS_CONFIG.category);
+    s.setAttribute('data-category-id', GISCUS_CONFIG.categoryId);
+    s.setAttribute('data-mapping', GISCUS_CONFIG.mapping);
+    s.setAttribute('data-strict', '0');
+    s.setAttribute('data-reactions-enabled', '1');
+    s.setAttribute('data-emit-metadata', '0');
+    s.setAttribute('data-input-position', 'top');
+    s.setAttribute('data-theme', GISCUS_CONFIG.theme);
+    s.setAttribute('data-lang', GISCUS_CONFIG.lang);
+    s.setAttribute('data-loading', 'lazy');
+    mount.appendChild(s);
+  }
+
+  mountGiscus();
+
+  if (btnRefresh) {
+    btnRefresh.addEventListener('click', function () {
+      btnRefresh.classList.add('is-busy');
+      btnRefresh.textContent = '刷新中…';
+      mountGiscus();
+      setTimeout(function () {
+        btnRefresh.classList.remove('is-busy');
+        btnRefresh.textContent = '⟳ 刷新留言';
+      }, 900);
+    });
+  }
 })();
 </script>
 </body>
