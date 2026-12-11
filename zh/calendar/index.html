@@ -2390,7 +2390,7 @@
 })();
 </script>
 
-<!-- 留言条：留个名字即可发送，刷新按钮会重新读取留言 -->
+<!-- 留言条：留个名字即可发送；填入 Supabase 配置后所有访客共享留言 -->
 <script>
 (function () {
   'use strict';
@@ -2398,15 +2398,30 @@
   var STORE_KEY = 'compiling-calendar.guestbook.v1';
   var NAME_KEY = 'compiling-calendar.guestbook.name';
 
+  // 云端存储：填入 Supabase 项目的 URL 和 anon key 后，所有访客共享同一份留言；
+  // 两项留空时退化为本机浏览器存储（只有自己看得到）。
+  // 位置：Supabase → Project Settings → API → Project URL / anon public key
+  var CLOUD = {
+    url: '',
+    anonKey: ''
+  };
+
   var form = document.getElementById('guestbookForm');
   var nameEl = document.getElementById('guestbookName');
   var textEl = document.getElementById('guestbookText');
   var statusEl = document.getElementById('guestbookStatus');
   var listEl = document.getElementById('guestbookList');
   var refreshBtn = document.getElementById('btnRefreshAll');
+  var descEl = document.querySelector('.guestbook-desc');
   if (!form || !listEl) return;
 
-  function load() {
+  var submitting = false;
+
+  function isCloud() {
+    return !!(CLOUD.url && CLOUD.anonKey);
+  }
+
+  function loadLocal() {
     try {
       var arr = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
       if (!Array.isArray(arr)) return [];
@@ -2418,7 +2433,7 @@
     }
   }
 
-  function save(list) {
+  function saveLocal(list) {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(-200)));
     } catch (err) {}
@@ -2432,19 +2447,23 @@
            ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
 
-  function render() {
-    var list = load();
+  function showListNote(text) {
+    listEl.innerHTML = '';
+    var li = document.createElement('li');
+    li.className = 'guestbook-empty';
+    li.textContent = text;
+    listEl.appendChild(li);
+  }
+
+  function draw(list) {
     listEl.innerHTML = '';
 
     if (!list.length) {
-      var empty = document.createElement('li');
-      empty.className = 'guestbook-empty';
-      empty.textContent = '还没有留言，来做第一个吧。';
-      listEl.appendChild(empty);
+      showListNote('还没有留言，来做第一个吧。');
       return;
     }
 
-    list.sort(function (a, b) { return (b.time || 0) - (a.time || 0); })
+    list.slice().sort(function (a, b) { return (b.time || 0) - (a.time || 0); })
       .forEach(function (m) {
         var li = document.createElement('li');
         li.className = 'guestbook-item';
@@ -2471,6 +2490,58 @@
       });
   }
 
+  function cloudUrl(path) {
+    return CLOUD.url.replace(/\/+$/, '') + '/rest/v1/' + path;
+  }
+
+  function cloudHeaders(extra) {
+    var h = {
+      apikey: CLOUD.anonKey,
+      Authorization: 'Bearer ' + CLOUD.anonKey
+    };
+    if (extra) {
+      for (var k in extra) h[k] = extra[k];
+    }
+    return h;
+  }
+
+  function loadCloud() {
+    return fetch(cloudUrl('guestbook?select=name,message,created_at&order=created_at.desc&limit=100'), {
+      headers: cloudHeaders()
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (rows) {
+      return (Array.isArray(rows) ? rows : []).map(function (r) {
+        return { name: r.name, text: r.message, time: Date.parse(r.created_at) || 0 };
+      });
+    });
+  }
+
+  function sendCloud(name, text) {
+    return fetch(cloudUrl('guestbook'), {
+      method: 'POST',
+      headers: cloudHeaders({
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      }),
+      body: JSON.stringify({ name: name, message: text })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+    });
+  }
+
+  function render() {
+    if (isCloud()) {
+      showListNote('正在读取留言…');
+      loadCloud().then(draw).catch(function () {
+        showListNote('读取失败，点「⟳ 刷新」再试一次。');
+      });
+      return;
+    }
+    draw(loadLocal());
+  }
+
   function submit() {
     var text = textEl.value.trim();
     var name = (nameEl.value.trim() || '匿名').slice(0, 20);
@@ -2480,12 +2551,31 @@
       textEl.focus();
       return;
     }
-
-    var list = load();
-    list.push({ name: name, text: text, time: Date.now() });
-    save(list);
+    if (submitting) return;
 
     try { localStorage.setItem(NAME_KEY, name); } catch (err) {}
+
+    if (isCloud()) {
+      submitting = true;
+      statusEl.textContent = '发送中…';
+      sendCloud(name, text).then(function () {
+        textEl.value = '';
+        statusEl.textContent = '已发送';
+        render();
+      }).catch(function () {
+        statusEl.textContent = '发送失败，请稍后再试';
+      }).then(function () {
+        submitting = false;
+        setTimeout(function () {
+          if (statusEl.textContent === '已发送') statusEl.textContent = '';
+        }, 1600);
+      });
+      return;
+    }
+
+    var list = loadLocal();
+    list.push({ name: name, text: text, time: Date.now() });
+    saveLocal(list);
 
     textEl.value = '';
     statusEl.textContent = '已发送';
@@ -2511,6 +2601,12 @@
     var savedName = localStorage.getItem(NAME_KEY);
     if (savedName) nameEl.value = savedName;
   } catch (err) {}
+
+  if (descEl) {
+    descEl.textContent = isCloud()
+      ? '留个名字，所有访客都能看到你的留言'
+      : '留个名字，随便说点什么吧（当前仅本机可见）';
+  }
 
   // 小记旁的刷新按钮：留言一起重新读取
   if (refreshBtn) refreshBtn.addEventListener('click', render);
