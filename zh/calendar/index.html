@@ -723,10 +723,133 @@
     color: #cfe0ea;
   }
 
+  /* ---------- 滑动选日期 ---------- */
+  .date-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .strip-btn {
+    flex: 0 0 auto;
+    width: 30px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: #1a232c;
+    color: #a9bccb;
+    font-family: var(--mono);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+
+  .strip-btn:hover { background: #26333e; color: #f0f7fc; }
+
+  .strip {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+
+  .strip::before,
+  .strip::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 32px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .strip::before { left: 0; background: linear-gradient(90deg, var(--panel), rgba(21, 27, 34, 0)); }
+  .strip::after { right: 0; background: linear-gradient(270deg, var(--panel), rgba(21, 27, 34, 0)); }
+
+  .strip-track {
+    display: flex;
+    gap: 4px;
+    padding: 6px calc(50% - 28px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: calc(50% - 28px);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .strip-track::-webkit-scrollbar { display: none; }
+
+  .strip-day {
+    position: relative;
+    flex: 0 0 56px;
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 7px 0 9px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+
+  .strip-day:hover { background: #1b242d; }
+
+  .strip-week {
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: .02em;
+    color: #6f8391;
+  }
+
+  .strip-num {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.2;
+    color: #dbe6ee;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .strip-day.is-today:not(.is-selected) .strip-week { color: var(--accent); }
+
+  .strip-dot {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity .15s;
+  }
+
+  .strip-day.has-record .strip-dot { opacity: 1; }
+
+  .strip-day.is-selected {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .strip-day.is-selected .strip-week,
+  .strip-day.is-selected .strip-num { color: #0b1218; }
+  .strip-day.is-selected .strip-dot { background: #0b1218; }
+
   /* ---------- 响应式 ---------- */
   @media (max-width: 900px) {
-    .layout { grid-template-columns: 1fr; gap: 28px; }
-    .editor { position: static; }
+    .layout { grid-template-columns: 1fr; gap: 20px; }
+    .calendar { order: 2; }
+    .editor { order: 1; position: static; }
     .page { padding: 14px 16px 48px; }
   }
 
@@ -735,6 +858,7 @@
     .cal-title .ym { font-size: 21px; }
     .day { font-size: 12px; min-height: 44px; }
     .search-box .kbd { display: none; }
+    .strip-btn { width: 26px; }
     .editor-foot { flex-direction: column; align-items: stretch; }
     .editor-foot .actions { justify-content: flex-end; }
     .result { gap: 10px; }
@@ -764,6 +888,15 @@
     <span class="kbd" aria-hidden="true">Ctrl K</span>
     <button class="search-clear" id="btnSearchClear" type="button" aria-label="清空搜索" hidden>×</button>
   </div>
+
+  <!-- 滑动选日期 -->
+  <section class="date-strip" aria-label="滑动选择日期">
+    <button class="strip-btn" type="button" id="stripPrev" aria-label="前一天">‹</button>
+    <div class="strip">
+      <div class="strip-track" id="stripTrack" role="listbox" aria-label="选择日期"></div>
+    </div>
+    <button class="strip-btn" type="button" id="stripNext" aria-label="后一天">›</button>
+  </section>
 
   <section class="results" id="results" hidden aria-label="搜索结果">
     <div class="results-head" id="resultsMeta" role="status" aria-live="polite"></div>
@@ -842,7 +975,7 @@
   <details class="details">
     <summary>这个工具怎么用 / 数据存在哪</summary>
     <p>点击日历中的任意一天，在右侧写下当天的工作内容或计划，按「保存」即可。每行以 <kbd>- [ ]</kbd> 开头的内容会被识别为待办，保存后可在下方「待办列表」里逐条点击勾选，完成后自动划线并置灰。日期格子上小圆点表示有未完成项，✓ 表示当天全部完成。</p>
-    <p>顶部搜索框会检索你写过的全部记录，点击结果可直接跳转到对应日期；支持 <kbd>Ctrl</kbd>+<kbd>K</kbd> 聚焦搜索、<kbd>Esc</kbd> 关闭结果。</p>
+    <p>顶部搜索框会检索你写过的全部记录，点击结果可直接跳转到对应日期；支持 <kbd>Ctrl</kbd>+<kbd>K</kbd> 聚焦搜索、<kbd>Esc</kbd> 关闭结果。搜索框下方的日期条可以左右滑动，或点两侧箭头按天切换，松手即选中中间的日期。</p>
     <p>所有数据只写入浏览器本地存储（localStorage），不经过服务器、不需要登录。清除浏览器站点数据、使用无痕模式或更换设备后，内容不会保留，重要计划建议自行备份。</p>
   </details>
 
@@ -1197,6 +1330,7 @@
 
     gridEl.replaceChildren(fragment);
     renderMonthMeta();
+    updateStripSelection();   // 记录状态变化时同步日期条的圆点
   }
 
   // 本月记录统计 + 快速跳转 chips
@@ -1342,6 +1476,86 @@
     if (focusInput) searchInput.focus();
   }
 
+  /* ------------------------------------------------------------
+   * 4.6 滑动选日期
+   * ---------------------------------------------------------- */
+
+  const stripTrack = document.getElementById('stripTrack');
+  const STRIP_BEFORE = 7;    // 选中日期之前展示的天数
+  const STRIP_AFTER = 13;    // 选中日期之后展示的天数
+
+  function buildStrip() {
+    const center = fromKey(state.selectedKey);
+    const fragment = document.createDocumentFragment();
+
+    for (let i = -STRIP_BEFORE; i <= STRIP_AFTER; i++) {
+      const d = new Date(center.getFullYear(), center.getMonth(), center.getDate() + i);
+      const key = toKey(d);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'strip-day';
+      btn.dataset.key = key;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-label',
+        (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK_NAMES[d.getDay()]);
+
+      const week = document.createElement('span');
+      week.className = 'strip-week';
+      week.textContent = WEEK_NAMES[d.getDay()].slice(2);  // 星期一 -> 一
+
+      const num = document.createElement('span');
+      num.className = 'strip-num';
+      num.textContent = String(d.getDate());
+
+      const dot = document.createElement('span');
+      dot.className = 'strip-dot';
+
+      btn.append(week, num, dot);
+      // 点击不抢日历网格的键盘焦点，避免滑动后焦点乱跳
+      btn.addEventListener('click', function () { selectDate(key, false, false); });
+      fragment.appendChild(btn);
+    }
+
+    stripTrack.replaceChildren(fragment);
+    updateStripSelection();
+    // 等布局完成后再居中，否则 offsetLeft 还是 0
+    requestAnimationFrame(function () { centerStripOn(state.selectedKey, false); });
+  }
+
+  // 只更新选中态与记录圆点，不重建 DOM，避免滑动位置被重置
+  function updateStripSelection() {
+    if (!stripTrack.children.length) return;
+
+    Array.prototype.forEach.call(stripTrack.children, function (item) {
+      const key = item.dataset.key;
+      const selected = key === state.selectedKey;
+
+      item.classList.toggle('is-selected', selected);
+      item.classList.toggle('is-today', key === toKey(today));
+      item.classList.toggle('has-record', !!getRecord(key));
+      item.setAttribute('aria-selected', selected ? 'true' : 'false');
+    });
+  }
+
+  function centerStripOn(key, smooth) {
+    const item = stripTrack.querySelector('.strip-day[data-key="' + key + '"]');
+    if (!item) return;
+
+    const target = item.offsetLeft - (stripTrack.clientWidth - item.offsetWidth) / 2;
+    stripTrack.scrollTo({ left: Math.max(0, target), behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  // 选中日期变化后调用：仍在窗口内就只平移高亮，超出范围则重建
+  function syncStripFor(key) {
+    if (!stripTrack.querySelector('.strip-day[data-key="' + key + '"]')) {
+      buildStrip();
+      return;
+    }
+    updateStripSelection();
+    centerStripOn(key, true);
+  }
+
   // 编辑区标题与内容
   function renderEditor() {
     const date = fromKey(state.selectedKey);
@@ -1447,13 +1661,18 @@
    * 选中某一天
    * @param {string} key  'YYYY-MM-DD'
    * @param {boolean} silent  是否跳过「未保存」确认（用于保存后跳转等场景）
+   * @param {boolean} focusGrid  是否把键盘焦点移到日历格子（滑动条触发时传 false）
    */
-  function selectDate(key, silent) {
+  function selectDate(key, silent, focusGrid) {
     if (key === state.selectedKey) return;
 
     if (!silent && isDirty()) {
       const ok = window.confirm('当前修改尚未保存，确定要切换日期吗？');
-      if (!ok) return;
+      if (!ok) {
+        // 取消后把日期条拉回当前选中项，避免停留在一个未生效的日期上
+        centerStripOn(state.selectedKey, true);
+        return;
+      }
     }
 
     state.selectedKey = key;
@@ -1467,7 +1686,8 @@
 
     renderCalendar();
     renderEditor();
-    focusSelectedCell();
+    if (focusGrid !== false) focusSelectedCell();
+    syncStripFor(key);
   }
 
   function isDirty() {
@@ -1496,6 +1716,7 @@
 
     renderCalendar();
     renderEditor();
+    syncStripFor(state.selectedKey);
   }
 
   function goToday() {
@@ -1508,6 +1729,7 @@
     renderCalendar();
     renderEditor();
     focusSelectedCell();
+    syncStripFor(state.selectedKey);
   }
 
   function handleSave() {
@@ -1583,6 +1805,7 @@
       renderCalendar();
       renderEditor();
       focusSelectedCell();
+      syncStripFor(state.selectedKey);
       return;
     }
 
@@ -1598,6 +1821,41 @@
   document.getElementById('btnToday').addEventListener('click', goToday);
   document.getElementById('btnSave').addEventListener('click', handleSave);
   document.getElementById('btnClear').addEventListener('click', handleClear);
+
+  /* ---------- 滑动选日期 ---------- */
+
+  let stripTimer = null;
+
+  // 滑动停止后，把离中线最近的日期作为选中日期
+  stripTrack.addEventListener('scroll', function () {
+    clearTimeout(stripTimer);
+    stripTimer = setTimeout(function () {
+      const centerX = stripTrack.scrollLeft + stripTrack.clientWidth / 2;
+      let nearest = null;
+      let min = Infinity;
+
+      Array.prototype.forEach.call(stripTrack.children, function (item) {
+        const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+        const dist = Math.abs(itemCenter - centerX);
+        if (dist < min) { min = dist; nearest = item; }
+      });
+
+      if (nearest && nearest.dataset.key !== state.selectedKey) {
+        selectDate(nearest.dataset.key, false, false);
+      }
+    }, 140);
+  }, { passive: true });
+
+  document.getElementById('stripPrev').addEventListener('click', function () { shiftSelectedDay(-1); });
+  document.getElementById('stripNext').addEventListener('click', function () { shiftSelectedDay(1); });
+
+  function shiftSelectedDay(delta) {
+    const d = fromKey(state.selectedKey);
+    d.setDate(d.getDate() + delta);
+    selectDate(toKey(d));
+  }
+
+  window.addEventListener('resize', function () { centerStripOn(state.selectedKey, false); });
 
   contentEl.addEventListener('input', updateStatus);
 
@@ -1712,6 +1970,7 @@
 
   renderCalendar();
   renderEditor();
+  buildStrip();
 })();
 </script>
 </body>
