@@ -410,9 +410,21 @@
     white-space: pre-wrap;
     word-break: break-word;
     cursor: text;
-    max-height: 4.95em;
-    overflow: hidden;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #2f3f4d transparent;
   }
+
+  .note-value::-webkit-scrollbar { width: 8px; }
+  .note-value::-webkit-scrollbar-track { background: transparent; }
+  .note-value::-webkit-scrollbar-thumb {
+    background: #2f3f4d;
+    border-radius: 4px;
+  }
+  .note-value::-webkit-scrollbar-thumb:hover { background: #3f5567; }
 
   .note-value.is-empty { color: #6f8391; }
 
@@ -1053,7 +1065,7 @@
   <details class="details">
     <summary>这个工具怎么用 / 数据存在哪</summary>
     <p>点击日历中的任意一天，在右侧写下当天的工作内容或计划，按「保存」即可。每行以 <kbd>- [  ]</kbd> 开头的内容会被识别为待办，勾选完成后写成 <kbd>- [✓]</kbd>；保存后可在下方「待办列表」里逐条点击勾选，完成后自动划线并置灰。日期格子上小圆点表示有未完成项，✓ 表示当天全部完成。</p>
-    <p>「今日小记」双击即可写随笔，点击别处或按 <kbd>Esc</kbd> 退出时自动保存，不需要按按钮。</p>
+    <p>「今日小记」双击即可写随笔，点击别处或按 <kbd>Esc</kbd> 退出时自动保存，不需要按按钮；写得多时，查看区可上下滚动翻阅，编辑框内也能滚动。</p>
     <p>顶部搜索框会检索你写过的全部记录，点击结果可直接跳转到对应日期；支持 <kbd>Ctrl</kbd>+<kbd>K</kbd> 聚焦搜索、<kbd>Esc</kbd> 关闭结果。搜索框下方的日期条可以左右滑动，或点两侧箭头按天切换，松手即选中中间的日期。</p>
     <p>所有数据只写入浏览器本地存储（localStorage），不经过服务器、不需要登录。清除浏览器站点数据、使用无痕模式或更换设备后，内容不会保留，重要计划建议自行备份。</p>
   </details>
@@ -1695,6 +1707,7 @@
     const note = getNote(state.selectedKey);
     noteValueEl.textContent = note || '双击写点随笔…';
     noteValueEl.classList.toggle('is-empty', !note);
+    noteValueEl.scrollTop = 0;
   }
 
   function autoGrowNote() {
