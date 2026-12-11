@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日计划 · 工具箱 | Compiling Space</title>
+<meta name="description" content="Compiling Space 工具箱：纯前端、数据本地化的每日工作计划日历。">
+<meta name="theme-color" content="#111317">
+<link rel="icon" href="data:,">
+<style>
+  /* ---------- 设计变量（与站点工具箱页面同一套暗色 palette） ---------- */
+  :root {
+    color-scheme: dark;
+    --bg: #0f1319;
+    --panel: #151b22;
+    --ink: #eef4f9;
+    --muted: #8fa2b0;
+    --line: #2a3541;
+    --line-strong: #3a4a58;
+    --accent: #8cc4ea;
+    --danger: #e08b7d;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC",
+            "Microsoft YaHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background: radial-gradient(1100px 560px at 72% -12%, #17222d, #0f1319 62%) no-repeat, var(--bg);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, textarea { font: inherit; color: inherit; }
+
+  /* 键盘焦点可见性 */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- 页面骨架 ---------- */
+  .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 72px;
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 14px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .brand {
+    color: #dce7ef;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+  }
+
+  .brand:hover { color: #fff; }
+
+  h1 {
+    margin: 26px 0 10px;
+    font-size: clamp(24px, 3.4vw, 34px);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: #f3f8fc;
+  }
+
+  .lede {
+    margin: 0 0 4px;
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+
+  /* ---------- 主布局 ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 36px;
+    margin-top: 22px;
+    align-items: start;
+  }
+
+  /* ---------- 日历 ---------- */
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .cal-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .cal-title .ym {
+    font-size: 26px;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: #f2f8fd;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: #1a232c;
+    color: #d9e6ef;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+
+  .btn:hover { background: #26333e; border-color: #4d6170; color: #f0f7fc; }
+
+  .btn.icon {
+    width: 32px;
+    padding: 0;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .btn.primary {
+    background: #294a63;
+    border-color: #4b7490;
+    color: #f2f9ff;
+    height: 38px;
+    padding: 0 22px;
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .btn.primary:hover { background: #315975; border-color: #5c89a7; }
+
+  .btn.ghost { height: 38px; padding: 0 16px; font-size: 13px; }
+
+  .btn.danger:hover { color: #ffb4a6; border-color: #6b4038; background: rgba(224, 139, 125, .08); }
+
+  .weekdays,
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .weekdays {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+
+  .weekdays span { text-align: center; }
+  .weekdays span.weekend { color: #6f8391; }
+
+  .grid { margin-top: 6px; gap: 2px; }
+
+  .day {
+    position: relative;
+    min-height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #dbe6ee;
+    cursor: pointer;
+    transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+  }
+
+  .day:hover { background: #1b242d; }
+
+  .day.is-outside { color: #5a6b78; }
+
+  .day.is-today { border-color: #3f5668; }
+
+  .day.is-weekend:not(.is-selected) { color: #a9b8c4; }
+  .day.is-weekend.is-outside:not(.is-selected) { color: #52616c; }
+
+  /* 选中：用站点强调色做高亮块 */
+  .day.is-selected,
+  .day.is-selected:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b1218;
+    font-weight: 700;
+  }
+
+  /* 有记录的小圆点 */
+  .day .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .day.is-selected .dot { background: #0b1218; }
+  .day.is-outside .dot { opacity: .35; }
+
+  /* ---------- 月度概览 ---------- */
+  .month-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .month-meta .count { color: var(--ink); }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    padding: 1px 9px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- 编辑面板 ---------- */
+  .editor {
+    position: sticky;
+    top: 24px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .editor-head {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .editor-head .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .editor-head .date {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .editor-head .date strong {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #f2f8fd;
+  }
+
+  .editor-head .date .week {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .editor-body { padding: 16px 20px 0; }
+
+  .editor-body label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 216px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 14px;
+    line-height: 1.8;
+    resize: vertical;
+  }
+
+  textarea::placeholder { color: #5f7280; }
+
+  textarea:focus { outline: none; }
+  textarea:focus-visible { outline: none; }
+
+  .field-underline {
+    height: 1px;
+    background: var(--line);
+    transition: background-color .15s ease;
+  }
+
+  .editor:focus-within .field-underline { background: var(--ink); }
+
+  .editor-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 20px 18px;
+  }
+
+  .editor-foot .actions { display: flex; gap: 8px; }
+
+  .status {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    min-height: 16px;
+  }
+
+  .status.dirty { color: #e2b06a; }
+
+  .tips {
+    margin: 12px 20px 18px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.9;
+    letter-spacing: 0.02em;
+    color: #6f8391;
+  }
+
+  .tips kbd {
+    font-family: var(--mono);
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 0 4px;
+    color: #cfe0ea;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 14px);
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: #233039;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 20;
+  }
+
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { background: #5a2b25; color: #ffe6e0; border-color: #7d4238; }
+
+  /* ---------- 全局搜索 ---------- */
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    margin-top: 22px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    transition: border-color .15s ease;
+  }
+
+  .search-box:focus-within { border-color: var(--accent); }
+
+  .search-box .glyph {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1;
+  }
+
+  .search-box input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+  }
+
+  .search-box input::placeholder { color: #5f7280; }
+  .search-box input:focus { outline: none; }
+  .search-box input::-webkit-search-cancel-button { display: none; }
+
+  .search-box .kbd {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+
+  .search-clear {
+    border: 0;
+    background: transparent;
+    padding: 0 2px;
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .search-clear:hover { color: var(--ink); }
+
+  .results {
+    margin-top: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+
+  .results-head {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .results-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 312px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .results-list li + li { border-top: 1px solid #232e39; }
+
+  .result {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    width: 100%;
+    padding: 11px 14px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .result:hover { background: #1a232c; }
+
+  .result-date {
+    flex: 0 0 78px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .result-text {
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #bcccd8;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .result mark {
+    background: rgba(140, 196, 234, .22);
+    color: #eaf6ff;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  .results-empty {
+    margin: 0;
+    padding: 18px 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ---------- 底部说明 ---------- */
+  .details {
+    margin-top: 30px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    color: #bcccd8;
+    font-size: 12.5px;
+    line-height: 1.75;
+  }
+
+  .details summary {
+    cursor: pointer;
+    color: #dbe6ee;
+    font-weight: 650;
+  }
+
+  .details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .details p { margin: 9px 0 0; }
+
+  .details kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 0 4px;
+    color: #cfe0ea;
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; gap: 28px; }
+    .editor { position: static; }
+    .page { padding: 22px 16px 56px; }
+  }
+
+  @media (max-width: 520px) {
+    .cal-head { flex-wrap: wrap; }
+    .cal-title .ym { font-size: 21px; }
+    .day { font-size: 12px; min-height: 44px; }
+    .search-box .kbd { display: none; }
+    .editor-foot { flex-direction: column; align-items: stretch; }
+    .editor-foot .actions { justify-content: flex-end; }
+    .result { gap: 10px; }
+    .result-date { flex-basis: 66px; font-size: 10.5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <div class="top">
+    <a class="brand" href="../">← COMPILING SPACE</a>
+    <span>工具箱 · 每日计划</span>
+  </div>
+
+  <h1>每日计划日历</h1>
+  <p class="lede">
+    把每天要做的事，编译成看得见的进度。所有内容只保存在当前浏览器的 localStorage 里，
+    不上传任何服务器；换设备或清理浏览器数据后不会同步。
+  </p>
+
+  <!-- 全局搜索 -->
+  <div class="search-box" role="search">
+    <span class="glyph" aria-hidden="true">⌕</span>
+    <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
+           placeholder="搜索所有日期的记录…" aria-label="搜索全部记录" aria-controls="resultsList">
+    <span class="kbd" aria-hidden="true">Ctrl K</span>
+    <button class="search-clear" id="btnSearchClear" type="button" aria-label="清空搜索" hidden>×</button>
+  </div>
+
+  <section class="results" id="results" hidden aria-label="搜索结果">
+    <div class="results-head" id="resultsMeta" role="status" aria-live="polite"></div>
+    <ul class="results-list" id="resultsList"></ul>
+  </section>
+
+  <div class="layout">
+
+    <!-- 左侧：月历 -->
+    <section class="calendar" aria-label="月历">
+      <div class="cal-head">
+        <div class="cal-title">
+          <span class="ym" id="monthTitle">2026 年 12 月</span>
+        </div>
+        <div class="nav">
+          <button class="btn" type="button" id="btnToday">今天</button>
+          <button class="btn icon" type="button" id="btnPrev" aria-label="上一个月">‹</button>
+          <button class="btn icon" type="button" id="btnNext" aria-label="下一个月">›</button>
+        </div>
+      </div>
+
+      <div class="weekdays" aria-hidden="true">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span>
+        <span class="weekend">六</span><span class="weekend">日</span>
+      </div>
+
+      <div class="grid" id="grid" role="grid" aria-label="日期网格"></div>
+
+      <div class="month-meta">
+        <span>本月记录 <span class="count" id="monthCount">0</span> 天</span>
+        <div class="chips" id="monthChips"></div>
+      </div>
+    </section>
+
+    <!-- 右侧：编辑面板 -->
+    <section class="editor" aria-label="当日工作计划">
+      <div class="editor-head">
+        <div class="label">Selected Date</div>
+        <div class="date">
+          <strong id="dateTitle">--</strong>
+          <span class="week" id="dateWeek"></span>
+        </div>
+      </div>
+
+      <div class="editor-body">
+        <label for="content">当天的工作内容与计划</label>
+        <textarea id="content" placeholder="例如：&#10;- 完成日历组件的月份切换逻辑&#10;- 复盘昨日遗留问题&#10;- 晚上读 30 页书"></textarea>
+        <div class="field-underline"></div>
+      </div>
+
+      <div class="editor-foot">
+        <span class="status" id="status" role="status" aria-live="polite"></span>
+        <div class="actions">
+          <button class="btn ghost danger" type="button" id="btnClear">清空</button>
+          <button class="btn primary" type="button" id="btnSave">保存</button>
+        </div>
+      </div>
+
+      <p class="tips">
+        <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 切换日期 · <kbd>Ctrl</kbd>+<kbd>S</kbd> 保存 · <kbd>Ctrl</kbd>+<kbd>K</kbd> 搜索<br>
+        存储位置：当前浏览器的 localStorage
+      </p>
+    </section>
+
+  </div>
+
+  <details class="details">
+    <summary>这个工具怎么用 / 数据存在哪</summary>
+    <p>点击日历中的任意一天，在右侧写下当天的工作内容或计划，按「保存」即可。有记录的日期会显示一个小圆点，日历下方还能看到本月的记录天数和快捷入口。</p>
+    <p>顶部搜索框会检索你写过的全部记录，点击结果可直接跳转到对应日期；支持 <kbd>Ctrl</kbd>+<kbd>K</kbd> 聚焦搜索、<kbd>Esc</kbd> 关闭结果。</p>
+    <p>所有数据只写入浏览器本地存储（localStorage），不经过服务器、不需要登录。清除浏览器站点数据、使用无痕模式或更换设备后，内容不会保留，重要计划建议自行备份。</p>
+  </details>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+   * 1. 常量与数据层
+   * ============================================================ */
+
+  const STORAGE_KEY = 'compiling-calendar.v1';
+  const WEEK_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+  /**
+   * 存储结构：
+   * {
+   *   "2026-12-11": { content: "……", timestamp: 1796968075000 }
+   * }
+   */
+  let records = loadRecords();
+
+  // 视图状态
+  const today = startOfDay(new Date());
+  const state = {
+    viewYear: today.getFullYear(),
+    viewMonth: today.getMonth(),   // 0-11
+    selectedKey: toKey(today)
+  };
+
+  /* ============================================================
+   * 2. 日期工具函数
+   * ============================================================ */
+
+  function startOfDay(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  // Date -> 'YYYY-MM-DD'（使用本地时间，避免 toISOString 的时区偏移问题）
+  function toKey(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  // 'YYYY-MM-DD' -> Date（本地零点）
+  function fromKey(key) {
+    const parts = key.split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function daysInMonth(year, month) {
+    // 下个月的第 0 天 = 本月最后一天
+    return new Date(year, month + 1, 0).getDate();
+  }
+
+  function isSameMonth(d, year, month) {
+    return d.getFullYear() === year && d.getMonth() === month;
+  }
+
+  // 中国习惯：周一为一周之首。getDay() 返回 0=周日，转换为 0=周一
+  function mondayIndex(d) {
+    return (d.getDay() + 6) % 7;
+  }
+
+  /* ============================================================
+   * 3. 存储读写（含异常降级）
+   * ============================================================ */
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+
+      // 清洗脏数据，避免单条损坏导致整个应用崩溃
+      const clean = {};
+      Object.keys(parsed).forEach(function (key) {
+        const item = parsed[key];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(key) && item && typeof item.content === 'string') {
+          clean[key] = {
+            content: item.content,
+            timestamp: typeof item.timestamp === 'number' ? item.timestamp : Date.now()
+          };
+        }
+      });
+      return clean;
+    } catch (err) {
+      console.warn('[calendar] 读取本地数据失败：', err);
+      return {};
+    }
+  }
+
+  function saveRecords() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      return true;
+    } catch (err) {
+      // 常见原因：隐私模式禁用存储 / 配额已满
+      console.warn('[calendar] 写入本地数据失败：', err);
+      showToast('保存失败：浏览器存储不可用或已满', true);
+      return false;
+    }
+  }
+
+  function getRecord(key) {
+    return records[key] || null;
+  }
+
+  function setRecord(key, content) {
+    const text = content.trim();
+    if (!text) {
+      delete records[key];
+    } else {
+      records[key] = { content: text, timestamp: Date.now() };
+    }
+    return saveRecords();
+  }
+
+  /* ============================================================
+   * 4. 渲染
+   * ============================================================ */
+
+  const gridEl = document.getElementById('grid');
+  const monthTitleEl = document.getElementById('monthTitle');
+  const monthCountEl = document.getElementById('monthCount');
+  const monthChipsEl = document.getElementById('monthChips');
+  const dateTitleEl = document.getElementById('dateTitle');
+  const dateWeekEl = document.getElementById('dateWeek');
+  const contentEl = document.getElementById('content');
+  const statusEl = document.getElementById('status');
+  const toastEl = document.getElementById('toast');
+
+  /**
+   * 只重绘日历网格与标题，不触碰编辑区，避免输入中被重置
+   */
+  function renderCalendar() {
+    const { viewYear, viewMonth } = state;
+
+    monthTitleEl.textContent = viewYear + ' 年 ' + (viewMonth + 1) + ' 月';
+
+    // 网格从「本月 1 号所在周的周一」开始
+    const firstDay = new Date(viewYear, viewMonth, 1);
+    const offset = mondayIndex(firstDay);
+    const totalDays = daysInMonth(viewYear, viewMonth);
+    const cellCount = Math.ceil((offset + totalDays) / 7) * 7; // 按需 5 或 6 行
+
+    const todayKey = toKey(today);
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < cellCount; i++) {
+      const cellDate = new Date(viewYear, viewMonth, 1 - offset + i);
+      const key = toKey(cellDate);
+      const outside = !isSameMonth(cellDate, viewYear, viewMonth);
+      const isWeekend = cellDate.getDay() === 0 || cellDate.getDay() === 6;
+
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'day';
+      cell.dataset.key = key;
+      cell.setAttribute('role', 'gridcell');
+      cell.tabIndex = key === state.selectedKey ? 0 : -1;
+
+      if (outside) cell.classList.add('is-outside');
+      if (isWeekend) cell.classList.add('is-weekend');
+      if (key === todayKey) cell.classList.add('is-today');
+      if (key === state.selectedKey) {
+        cell.classList.add('is-selected');
+        cell.setAttribute('aria-selected', 'true');
+      } else {
+        cell.setAttribute('aria-selected', 'false');
+      }
+
+      const hasRecord = !!getRecord(key);
+      cell.setAttribute('aria-label',
+        cellDate.getFullYear() + '年' + (cellDate.getMonth() + 1) + '月' + cellDate.getDate() + '日 ' +
+        WEEK_NAMES[cellDate.getDay()] + (hasRecord ? '，有记录' : ''));
+
+      const num = document.createElement('span');
+      num.textContent = cellDate.getDate();
+      cell.appendChild(num);
+
+      if (hasRecord) {
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        cell.appendChild(dot);
+      }
+
+      fragment.appendChild(cell);
+    }
+
+    gridEl.replaceChildren(fragment);
+    renderMonthMeta();
+  }
+
+  // 本月记录统计 + 快速跳转 chips
+  function renderMonthMeta() {
+    const { viewYear, viewMonth } = state;
+    const prefix = viewYear + '-' + pad2(viewMonth + 1) + '-';
+    const keys = Object.keys(records).filter(function (k) { return k.indexOf(prefix) === 0; }).sort();
+
+    monthCountEl.textContent = String(keys.length);
+
+    if (!keys.length) {
+      monthChipsEl.replaceChildren();
+      return;
+    }
+
+    // 注意：replaceChildren 只接受 Node 或字符串，直接传数组会被转成字符串
+    const fragment = document.createDocumentFragment();
+    keys.forEach(function (key) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.textContent = Number(key.slice(-2)) + '日';
+      btn.title = records[key].content.slice(0, 40);
+      btn.addEventListener('click', function () { selectDate(key); });
+      fragment.appendChild(btn);
+    });
+    monthChipsEl.replaceChildren(fragment);
+  }
+
+  /* ------------------------------------------------------------
+   * 4.5 全局搜索
+   * ---------------------------------------------------------- */
+
+  const searchInput = document.getElementById('searchInput');
+  const resultsEl = document.getElementById('results');
+  const resultsMetaEl = document.getElementById('resultsMeta');
+  const resultsListEl = document.getElementById('resultsList');
+  const btnSearchClear = document.getElementById('btnSearchClear');
+
+  let searchTimer = null;
+  let currentQuery = '';
+
+  // 转义 HTML，避免用户输入被当作标签解析
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  // 取命中位置前后的一段文本作为摘要，过长则加省略号
+  function makeSnippet(content) {
+    const flat = content.replace(/\s+/g, ' ');
+    const idx = flat.toLowerCase().indexOf(currentQuery.toLowerCase());
+    const start = Math.max(0, idx - 20);
+    const end = Math.min(flat.length, idx + currentQuery.length + 44);
+    return (start > 0 ? '…' : '') + flat.slice(start, end) + (end < flat.length ? '…' : '');
+  }
+
+  // 先转义再高亮，确保关键词里的特殊字符不会破坏结构
+  function highlight(text) {
+    const safeText = escapeHtml(text);
+    const safeQuery = escapeHtml(currentQuery);
+    if (!safeQuery) return safeText;
+    return safeText.replace(new RegExp('(' + escapeRegExp(safeQuery) + ')', 'gi'), '<mark>$1</mark>');
+  }
+
+  function renderResults() {
+    currentQuery = searchInput.value.trim();
+    btnSearchClear.hidden = !currentQuery;
+
+    if (!currentQuery) {
+      resultsEl.hidden = true;
+      resultsListEl.replaceChildren();
+      resultsMetaEl.textContent = '';
+      return;
+    }
+
+    const needle = currentQuery.toLowerCase();
+    // 日期倒序，最近记录优先展示
+    const keys = Object.keys(records)
+      .filter(function (k) { return records[k].content.toLowerCase().indexOf(needle) !== -1; })
+      .sort()
+      .reverse();
+
+    resultsEl.hidden = false;
+    resultsMetaEl.textContent = keys.length
+      ? '共 ' + keys.length + ' 条结果 · 「' + currentQuery + '」'
+      : '没有找到匹配的记录 · 「' + currentQuery + '」';
+
+    if (!keys.length) {
+      const empty = document.createElement('li');
+      empty.className = 'results-empty';
+      empty.textContent = '换个关键词试试？搜索范围只包含你自己输入的内容。';
+      resultsListEl.replaceChildren(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    keys.forEach(function (key) {
+      const d = fromKey(key);
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'result';
+      btn.dataset.key = key;
+
+      const date = document.createElement('span');
+      date.className = 'result-date';
+      date.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK_NAMES[d.getDay()].charAt(2);
+
+      const text = document.createElement('span');
+      text.className = 'result-text';
+      text.innerHTML = highlight(makeSnippet(records[key].content));
+
+      btn.append(date, text);
+      btn.addEventListener('click', function () { jumpToResult(key); });
+      li.appendChild(btn);
+      fragment.appendChild(li);
+    });
+    resultsListEl.replaceChildren(fragment);
+  }
+
+  // 点击结果：定位到对应日期
+  function jumpToResult(key) {
+    selectDate(key);
+    if (state.selectedKey !== key) return; // 用户取消了未保存提醒
+
+    const d = fromKey(key);
+    showToast('已定位到 ' + (d.getMonth() + 1) + '月' + d.getDate() + '日');
+    contentEl.focus();
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      document.querySelector('.editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function clearSearch(focusInput) {
+    searchInput.value = '';
+    renderResults();
+    if (focusInput) searchInput.focus();
+  }
+
+  // 编辑区标题与内容
+  function renderEditor() {
+    const date = fromKey(state.selectedKey);
+    dateTitleEl.textContent = (date.getMonth() + 1) + '月' + date.getDate() + '日';
+    dateWeekEl.textContent = WEEK_NAMES[date.getDay()];
+
+    const record = getRecord(state.selectedKey);
+    contentEl.value = record ? record.content : '';
+    updateStatus();
+  }
+
+  // 状态提示：已保存 / 未保存
+  function updateStatus() {
+    const record = getRecord(state.selectedKey);
+    const saved = record ? record.content : '';
+    if (contentEl.value.trim() === saved) {
+      statusEl.textContent = record ? '已保存' : '暂无记录';
+      statusEl.classList.remove('dirty');
+    } else {
+      statusEl.textContent = '● 未保存';
+      statusEl.classList.add('dirty');
+    }
+  }
+
+  /* ============================================================
+   * 5. 交互
+   * ============================================================ */
+
+  let toastTimer = null;
+  function showToast(message, isError) {
+    toastEl.textContent = message;
+    toastEl.classList.toggle('error', !!isError);
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
+  }
+
+  /**
+   * 选中某一天
+   * @param {string} key  'YYYY-MM-DD'
+   * @param {boolean} silent  是否跳过「未保存」确认（用于保存后跳转等场景）
+   */
+  function selectDate(key, silent) {
+    if (key === state.selectedKey) return;
+
+    if (!silent && isDirty()) {
+      const ok = window.confirm('当前修改尚未保存，确定要切换日期吗？');
+      if (!ok) return;
+    }
+
+    state.selectedKey = key;
+
+    // 若选中日期不在当前视图月份，则同步切换月份
+    const d = fromKey(key);
+    if (d.getFullYear() !== state.viewYear || d.getMonth() !== state.viewMonth) {
+      state.viewYear = d.getFullYear();
+      state.viewMonth = d.getMonth();
+    }
+
+    renderCalendar();
+    renderEditor();
+    focusSelectedCell();
+  }
+
+  function isDirty() {
+    const record = getRecord(state.selectedKey);
+    const saved = record ? record.content : '';
+    return contentEl.value.trim() !== saved;
+  }
+
+  function focusSelectedCell() {
+    const cell = gridEl.querySelector('.day[data-key="' + state.selectedKey + '"]');
+    if (cell) {
+      cell.focus({ preventScroll: true });
+    }
+  }
+
+  function changeMonth(delta) {
+    if (isDirty() && !window.confirm('当前修改尚未保存，确定要切换月份吗？')) return;
+
+    const d = new Date(state.viewYear, state.viewMonth + delta, 1);
+    state.viewYear = d.getFullYear();
+    state.viewMonth = d.getMonth();
+
+    // 选中日期跟随到新月份的同一天（超出则取月末）
+    const day = Math.min(fromKey(state.selectedKey).getDate(), daysInMonth(state.viewYear, state.viewMonth));
+    state.selectedKey = toKey(new Date(state.viewYear, state.viewMonth, day));
+
+    renderCalendar();
+    renderEditor();
+  }
+
+  function goToday() {
+    if (isDirty() && !window.confirm('当前修改尚未保存，确定回到今天吗？')) return;
+
+    state.viewYear = today.getFullYear();
+    state.viewMonth = today.getMonth();
+    state.selectedKey = toKey(today);
+
+    renderCalendar();
+    renderEditor();
+    focusSelectedCell();
+  }
+
+  function handleSave() {
+    const ok = setRecord(state.selectedKey, contentEl.value);
+    if (!ok) {
+      // 写盘失败：回滚内存数据，保证界面与存储一致
+      loadRecordsIntoMemory();
+      renderCalendar();
+      updateStatus();
+      return;
+    }
+
+    contentEl.value = contentEl.value.trim();
+    renderCalendar();   // 刷新圆点与本月统计
+    updateStatus();
+    if (currentQuery) renderResults();  // 内容变化后同步搜索结果
+    showToast(getRecord(state.selectedKey) ? '保存成功' : '内容为空，记录已移除');
+  }
+
+  function handleClear() {
+    if (!getRecord(state.selectedKey) && !contentEl.value.trim()) {
+      showToast('这一天还没有内容');
+      return;
+    }
+    if (!window.confirm('确定清空这一天的记录吗？')) return;
+
+    delete records[state.selectedKey];
+    if (!saveRecords()) {
+      // 写盘失败时恢复内存状态，避免界面与存储不一致
+      loadRecordsIntoMemory();
+    }
+    contentEl.value = '';
+    renderCalendar();
+    updateStatus();
+    if (currentQuery) renderResults();
+    showToast('已清空');
+  }
+
+  function loadRecordsIntoMemory() {
+    records = loadRecords();
+  }
+
+  /* ============================================================
+   * 6. 事件绑定
+   * ============================================================ */
+
+  // 日历点击（事件委托）
+  gridEl.addEventListener('click', function (e) {
+    const cell = e.target.closest('.day');
+    if (!cell) return;
+    selectDate(cell.dataset.key);
+  });
+
+  // 键盘方向键在网格内移动
+  gridEl.addEventListener('keydown', function (e) {
+    const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    const delta = offsets[e.key];
+
+    if (delta !== undefined) {
+      e.preventDefault();
+      const current = fromKey(state.selectedKey);
+      current.setDate(current.getDate() + delta);
+
+      if (isDirty() && !window.confirm('当前修改尚未保存，确定要切换日期吗？')) return;
+
+      state.selectedKey = toKey(current);
+      state.viewYear = current.getFullYear();
+      state.viewMonth = current.getMonth();
+      renderCalendar();
+      renderEditor();
+      focusSelectedCell();
+      return;
+    }
+
+    // Enter / 空格：选中当前聚焦的格子
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('day')) {
+      e.preventDefault();
+      selectDate(e.target.dataset.key);
+    }
+  });
+
+  document.getElementById('btnPrev').addEventListener('click', function () { changeMonth(-1); });
+  document.getElementById('btnNext').addEventListener('click', function () { changeMonth(1); });
+  document.getElementById('btnToday').addEventListener('click', goToday);
+  document.getElementById('btnSave').addEventListener('click', handleSave);
+  document.getElementById('btnClear').addEventListener('click', handleClear);
+
+  contentEl.addEventListener('input', updateStatus);
+
+  /* ---------- 全局搜索 ---------- */
+
+  // 输入时轻量防抖，避免每次按键都重建列表
+  searchInput.addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderResults, 120);
+  });
+
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const first = resultsListEl.querySelector('.result');
+      if (first) first.click();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      clearSearch(false);
+    }
+  });
+
+  btnSearchClear.addEventListener('click', function () { clearSearch(true); });
+
+  // Ctrl/Cmd + K 聚焦搜索；孤立按 / 也可快速进入搜索
+  document.addEventListener('keydown', function (e) {
+    const tag = e.target.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+      return;
+    }
+    if (e.key === '/' && !typing) {
+      e.preventDefault();
+      searchInput.focus();
+    }
+  });
+
+  // Ctrl/Cmd + S 保存
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      handleSave();
+    }
+  });
+
+  // 关闭页面前提醒未保存内容
+  window.addEventListener('beforeunload', function (e) {
+    if (isDirty()) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  // 多标签页同步：其它标签保存后，本页刷新数据
+  window.addEventListener('storage', function (e) {
+    if (e.key !== STORAGE_KEY) return;
+    loadRecordsIntoMemory();
+    renderCalendar();
+    if (!isDirty()) renderEditor();
+    if (currentQuery) renderResults();
+    showToast('已同步其它标签页的修改');
+  });
+
+  /* ============================================================
+   * 7. 启动
+   * ============================================================ */
+
+  renderCalendar();
+  renderEditor();
+})();
+</script>
+</body>
+</html>
