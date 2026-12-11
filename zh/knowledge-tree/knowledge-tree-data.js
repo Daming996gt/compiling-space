@@ -293,6 +293,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-10",
               "children": []
+            },
+            {
+              "id": "KT-061",
+              "title": "`d:\\bx\\snow-valley-miniprogram`",
+              "tags": [
+                "硬件",
+                "Trae"
+              ],
+              "definition": "`d:\\bx\\snow-valley-miniprogram`",
+              "attrs": [],
+              "context": "来源 Trae · 2026-12-11｜原始提问：`d:\\bx\\snow-valley-miniprogram`",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-11",
+              "children": []
             }
           ]
         }
