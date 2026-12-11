@@ -943,7 +943,7 @@
 
       <div class="editor-body">
         <label for="content">当天的工作内容与计划</label>
-        <textarea id="content" placeholder="例如：&#10;- [ ] 完成日历组件的月份切换逻辑&#10;- [ ] 复盘昨日遗留问题&#10;- [x] 晚上读 30 页书"></textarea>
+        <textarea id="content" placeholder="例如：&#10;- [  ] 完成日历组件的月份切换逻辑&#10;- [  ] 复盘昨日遗留问题&#10;- [✓] 晚上读 30 页书"></textarea>
         <div class="field-underline"></div>
       </div>
 
@@ -966,7 +966,7 @@
 
       <p class="tips">
         <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 切换日期 · <kbd>Ctrl</kbd>+<kbd>S</kbd> 保存 · <kbd>Ctrl</kbd>+<kbd>K</kbd> 搜索<br>
-        每行以 <code>- [ ]</code> 开头会生成可勾选的待办项
+        每行以 <code>- [  ]</code> 开头会生成可勾选的待办项
       </p>
     </section>
 
@@ -974,7 +974,7 @@
 
   <details class="details">
     <summary>这个工具怎么用 / 数据存在哪</summary>
-    <p>点击日历中的任意一天，在右侧写下当天的工作内容或计划，按「保存」即可。每行以 <kbd>- [ ]</kbd> 开头的内容会被识别为待办，保存后可在下方「待办列表」里逐条点击勾选，完成后自动划线并置灰。日期格子上小圆点表示有未完成项，✓ 表示当天全部完成。</p>
+    <p>点击日历中的任意一天，在右侧写下当天的工作内容或计划，按「保存」即可。每行以 <kbd>- [  ]</kbd> 开头的内容会被识别为待办，勾选完成后写成 <kbd>- [✓]</kbd>；保存后可在下方「待办列表」里逐条点击勾选，完成后自动划线并置灰。日期格子上小圆点表示有未完成项，✓ 表示当天全部完成。</p>
     <p>顶部搜索框会检索你写过的全部记录，点击结果可直接跳转到对应日期；支持 <kbd>Ctrl</kbd>+<kbd>K</kbd> 聚焦搜索、<kbd>Esc</kbd> 关闭结果。搜索框下方的日期条可以左右滑动，或点两侧箭头按天切换，松手即选中中间的日期。</p>
     <p>所有数据只写入浏览器本地存储（localStorage），不经过服务器、不需要登录。清除浏览器站点数据、使用无痕模式或更换设备后，内容不会保留，重要计划建议自行备份。</p>
   </details>
@@ -999,7 +999,7 @@
    * 存储结构（v2）：
    * {
    *   "2026-12-11": {
-   *     content: "- [ ] 写周报\n- [x] 整理笔记",    // Markdown 兼容视图，搜索走这里
+   *     content: "- [  ] 写周报\n- [✓] 整理笔记",    // 展示文本，搜索走这里
    *     items:   [                                  // 结构化待办，checkbox 走这里
    *       { text: "写周报",      completed: false },
    *       { text: "整理笔记",    completed: true  }
@@ -1090,10 +1090,10 @@
           item.items = item.items
             .filter(function (t) { return t && typeof t.text === 'string'; })
             .map(function (t) { return { text: t.text, completed: !!t.completed }; });
-          if (typeof item.content !== 'string') {
-            item.content = contentFromItems(item.items);
-          }
         }
+
+        // 统一按当前格式重写 content（旧的 - [x] 会变成 - [✓]）
+        item.content = contentFromItems(item.items);
 
         // 没内容的日期不要进 records
         if (!item.content.trim() && item.items.length === 0) return;
@@ -1122,7 +1122,8 @@
   }
 
   /**
-   * 从 Markdown 文本里解析出 items，识别 - [ ] / - [x] / - xxx 三种
+   * 从文本里解析出 items，识别 - [  ] / - [✓] / - [x] / - xxx
+   * 未完成写成 - [  ]（括号内两个空格），完成写成 - [✓]
    * 不匹配待办语法的普通行会合并成一条普通 item（便于保存时不丢信息）
    */
   function itemsFromContent(text) {
@@ -1143,11 +1144,11 @@
       const line = rawLine.trim();
       if (!line) return;
 
-      // 匹配待办语法：可选空格 + - 或 * + 空格 + [ ]/[x] + 空格 + 文本
-      const m = line.match(/^\s*[-*]\s*\[([ xX])\]\s*(.+)$/);
+      // 括号内允许任意数量空格，完成标记兼容 ✓ / x / X
+      const m = line.match(/^\s*[-*]\s*\[([ xX✓]*)\]\s*(.+)$/);
       if (m) {
         flushBuffer();
-        items.push({ text: m[2].trim(), completed: m[1].toLowerCase() === 'x' });
+        items.push({ text: m[2].trim(), completed: /[xX✓]/.test(m[1]) });
       } else if (/^\s*[-*]\s+/.test(line)) {
         // 普通 list item，没有 checkbox —— 当作未完成
         flushBuffer();
@@ -1161,11 +1162,11 @@
     return items;
   }
 
-  /** items → Markdown 文本（- [ ] / - [x]） */
+  /** items → 展示文本：未完成 - [  ]，完成 - [✓] */
   function contentFromItems(items) {
     if (!items || items.length === 0) return '';
     return items.map(function (t) {
-      const marker = t.completed ? 'x' : ' ';
+      const marker = t.completed ? '✓' : '  ';
       return '- [' + marker + '] ' + t.text;
     }).join('\n');
   }
