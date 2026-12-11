@@ -820,6 +820,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-08",
           "children": []
+        },
+        {
+          "id": "KT-060",
+          "title": "https://daming996gt.github.io/co…",
+          "tags": [
+            "待分类",
+            "Trae"
+          ],
+          "definition": "https://daming996gt.github.io/compiling-space/zh/ 做一个日历 然后能往里面写入我每天的工作内容和计划 你先试着做一版",
+          "attrs": [],
+          "context": "来源 Trae · 2026-12-11｜原始提问：https://daming996gt.github.io/compiling-space/zh/ 做一个日历 然后能往",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-11",
+          "children": []
         }
       ]
     },
