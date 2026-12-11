@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>每日计划 · 工具箱 | Compiling Space</title>
-<meta name="description" content="Compiling Space 工具箱：纯前端、数据本地化的每日工作计划日历。">
+<title>历历在目 · 工具箱 | Compiling Space</title>
+<meta name="description" content="Compiling Space 工具箱：纯前端、数据本地化的每日计划与随笔日历。">
 <meta name="theme-color" content="#111317">
 <link rel="icon" href="data:,">
 <style>
@@ -371,6 +371,72 @@
   }
 
   .status.dirty { color: #e2b06a; }
+
+  /* ---------- 今日小记（双击编辑） ---------- */
+  .note-block {
+    margin: 10px 18px 0;
+    padding: 10px 12px 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.015);
+  }
+
+  .note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .note-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: #7f93a2;
+  }
+
+  .note-hint {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    color: #5c7183;
+  }
+
+  .note-value {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #cfe0ec;
+    white-space: pre-wrap;
+    word-break: break-word;
+    cursor: text;
+    max-height: 4.95em;
+    overflow: hidden;
+  }
+
+  .note-value.is-empty { color: #6f8391; }
+
+  .note-input {
+    display: block;
+    width: 100%;    min-height: 76px;
+    max-height: 240px;
+    padding: 8px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: #111820;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.65;
+    resize: vertical;
+  }
+
+  .note-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .note-input[hidden] { display: none; }
 
   /* ---------- 结构化待办视图 ---------- */
   .todo-wrap {
@@ -875,10 +941,10 @@
 
   <div class="top">
     <a class="brand" href="../">← COMPILING SPACE</a>
-    <span>工具箱 · 每日计划</span>
+    <span>工具箱 · 历历在目</span>
   </div>
 
-  <h1>每日计划日历</h1>
+  <h1>历历在目</h1>
 
   <!-- 全局搜索 -->
   <div class="search-box" role="search">
@@ -932,7 +998,7 @@
     </section>
 
     <!-- 右侧：编辑面板 -->
-    <section class="editor" aria-label="当日工作计划">
+    <section class="editor" aria-label="当日计划与随笔">
       <div class="editor-head">
         <div class="label">Selected Date</div>
         <div class="date">
@@ -956,6 +1022,18 @@
         <ul class="todo-list" id="todoList" role="list"></ul>
       </div>
 
+      <!-- 今日小记：双击进入编辑，失焦自动保存 -->
+      <div class="note-block">
+        <div class="note-head">
+          <span class="note-label">今日小记</span>
+          <span class="note-hint" id="noteHint">双击编辑</span>
+        </div>
+        <div class="note-value" id="noteValue" tabindex="0" role="button"
+             aria-label="今日小记，双击或按回车编辑"></div>
+        <textarea class="note-input" id="noteInput" rows="3" hidden
+                  placeholder="写点随笔… 点击别处自动保存"></textarea>
+      </div>
+
       <div class="editor-foot">
         <span class="status" id="status" role="status" aria-live="polite"></span>
         <div class="actions">
@@ -975,6 +1053,7 @@
   <details class="details">
     <summary>这个工具怎么用 / 数据存在哪</summary>
     <p>点击日历中的任意一天，在右侧写下当天的工作内容或计划，按「保存」即可。每行以 <kbd>- [  ]</kbd> 开头的内容会被识别为待办，勾选完成后写成 <kbd>- [✓]</kbd>；保存后可在下方「待办列表」里逐条点击勾选，完成后自动划线并置灰。日期格子上小圆点表示有未完成项，✓ 表示当天全部完成。</p>
+    <p>「今日小记」双击即可写随笔，点击别处或按 <kbd>Esc</kbd> 退出时自动保存，不需要按按钮。</p>
     <p>顶部搜索框会检索你写过的全部记录，点击结果可直接跳转到对应日期；支持 <kbd>Ctrl</kbd>+<kbd>K</kbd> 聚焦搜索、<kbd>Esc</kbd> 关闭结果。搜索框下方的日期条可以左右滑动，或点两侧箭头按天切换，松手即选中中间的日期。</p>
     <p>所有数据只写入浏览器本地存储（localStorage），不经过服务器、不需要登录。清除浏览器站点数据、使用无痕模式或更换设备后，内容不会保留，重要计划建议自行备份。</p>
   </details>
@@ -1094,13 +1173,15 @@
 
         // 统一按当前格式重写 content（旧的 - [x] 会变成 - [✓]）
         item.content = contentFromItems(item.items);
+        const note = typeof item.note === 'string' ? item.note.trim() : '';
 
-        // 没内容的日期不要进 records
-        if (!item.content.trim() && item.items.length === 0) return;
+        // 没内容的日期不要进 records（只有小记也算有记录）
+        if (!item.content.trim() && item.items.length === 0 && !note) return;
 
         clean[key] = {
           content: item.content,
           items: item.items,
+          note: note,
           timestamp: typeof item.timestamp === 'number' ? item.timestamp : Date.now()
         };
       });
@@ -1188,15 +1269,43 @@
   }
 
   function setRecord(key, items) {
-    // items: [{ text, completed }]
+    // items: [{ text, completed }]；保留该日已有的今日小记
+    const existing = records[key];
+    const note = existing && typeof existing.note === 'string' ? existing.note : '';
+
     if (!Array.isArray(items) || items.length === 0) {
-      delete records[key];
+      if (note) {
+        records[key] = { content: '', items: [], note: note, timestamp: Date.now() };
+      } else {
+        delete records[key];
+      }
     } else {
       records[key] = {
         content: contentFromItems(items),
         items: items,
+        note: note,
         timestamp: Date.now()
       };
+    }
+    return saveRecords();
+  }
+
+  function getNote(key) {
+    const rec = records[key];
+    return rec && typeof rec.note === 'string' ? rec.note : '';
+  }
+
+  // 小记独立保存：没有其它内容时也能单独成一条记录
+  function setNote(key, text) {
+    const note = String(text || '').trim();
+    const existing = records[key];
+    const items = existing ? existing.items : [];
+    const content = existing ? existing.content : '';
+
+    if (!note && items.length === 0) {
+      delete records[key];
+    } else {
+      records[key] = { content: content, items: items, note: note, timestamp: Date.now() };
     }
     return saveRecords();
   }
@@ -1251,6 +1360,9 @@
   const toastEl = document.getElementById('toast');
   const todoWrapEl = document.getElementById('todoWrap');
   const todoListEl = document.getElementById('todoList');
+  const noteValueEl = document.getElementById('noteValue');
+  const noteInputEl = document.getElementById('noteInput');
+  const noteHintEl = document.getElementById('noteHint');
 
   /**
    * 只重绘日历网格与标题，不触碰编辑区，避免输入中被重置
@@ -1402,6 +1514,10 @@
     return safeText.replace(new RegExp('(' + escapeRegExp(safeQuery) + ')', 'gi'), '<mark>$1</mark>');
   }
 
+  function searchableText(rec) {
+    return rec.note ? rec.content + '\n' + rec.note : rec.content;
+  }
+
   function renderResults() {
     currentQuery = searchInput.value.trim();
     btnSearchClear.hidden = !currentQuery;
@@ -1416,7 +1532,7 @@
     const needle = currentQuery.toLowerCase();
     // 日期倒序，最近记录优先展示
     const keys = Object.keys(records)
-      .filter(function (k) { return records[k].content.toLowerCase().indexOf(needle) !== -1; })
+      .filter(function (k) { return searchableText(records[k]).toLowerCase().indexOf(needle) !== -1; })
       .sort()
       .reverse();
 
@@ -1448,7 +1564,7 @@
 
       const text = document.createElement('span');
       text.className = 'result-text';
-      text.innerHTML = highlight(makeSnippet(records[key].content));
+      text.innerHTML = highlight(makeSnippet(searchableText(records[key])));
 
       btn.append(date, text);
       btn.addEventListener('click', function () { jumpToResult(key); });
@@ -1566,7 +1682,68 @@
     const record = getRecord(state.selectedKey);
     contentEl.value = record ? record.content : '';
     renderTodoList(record ? record.items : []);
+    renderNote();
     updateStatus();
+  }
+
+  /* ---------- 今日小记 ---------- */
+
+  let noteEditing = false;
+
+  function renderNote() {
+    if (noteEditing) return;
+    const note = getNote(state.selectedKey);
+    noteValueEl.textContent = note || '双击写点随笔…';
+    noteValueEl.classList.toggle('is-empty', !note);
+  }
+
+  function autoGrowNote() {
+    noteInputEl.style.height = 'auto';
+    noteInputEl.style.height = Math.min(noteInputEl.scrollHeight, 240) + 'px';
+  }
+
+  function startNoteEdit() {
+    if (noteEditing) return;
+
+    noteEditing = true;
+    noteInputEl.value = getNote(state.selectedKey);
+    noteValueEl.hidden = true;
+    noteInputEl.hidden = false;
+    noteHintEl.textContent = '点击别处自动保存';
+    autoGrowNote();
+    noteInputEl.focus();
+    noteInputEl.setSelectionRange(noteInputEl.value.length, noteInputEl.value.length);
+  }
+
+  // 退出编辑即自动保存
+  function commitNote() {
+    if (!noteEditing) return;
+
+    const key = state.selectedKey;
+    const text = noteInputEl.value.trim();
+    const prev = getNote(key);
+
+    noteEditing = false;
+    noteInputEl.hidden = true;
+    noteValueEl.hidden = false;
+    noteHintEl.textContent = '双击编辑';
+
+    if (text === prev) {
+      renderNote();
+      return;
+    }
+
+    if (!setNote(key, text)) {
+      loadRecordsIntoMemory();
+      renderCalendar();
+      renderNote();
+      return;
+    }
+
+    renderNote();
+    renderCalendar();          // 只有小记的日期也要显示圆点
+    if (currentQuery) renderResults();
+    showToast(text ? '小记已保存' : '小记已清空');
   }
 
   /**
@@ -1637,7 +1814,7 @@
     const record = getRecord(state.selectedKey);
     const saved = record ? record.content : '';
     if (contentEl.value.trim() === saved) {
-      statusEl.textContent = record ? '已保存' : '今日小记';
+      statusEl.textContent = record ? '已保存' : '';
       statusEl.classList.remove('dirty');
     } else {
       statusEl.textContent = '● 未保存';
@@ -1676,6 +1853,7 @@
       }
     }
 
+    if (noteEditing) commitNote();
     state.selectedKey = key;
 
     // 若选中日期不在当前视图月份，则同步切换月份
@@ -1706,6 +1884,7 @@
 
   function changeMonth(delta) {
     if (isDirty() && !window.confirm('当前修改尚未保存，确定要切换月份吗？')) return;
+    if (noteEditing) commitNote();
 
     const d = new Date(state.viewYear, state.viewMonth + delta, 1);
     state.viewYear = d.getFullYear();
@@ -1722,6 +1901,7 @@
 
   function goToday() {
     if (isDirty() && !window.confirm('当前修改尚未保存，确定回到今天吗？')) return;
+    if (noteEditing) commitNote();
 
     state.viewYear = today.getFullYear();
     state.viewMonth = today.getMonth();
@@ -1759,7 +1939,7 @@
       showToast('这一天还没有内容');
       return;
     }
-    if (!window.confirm('确定清空这一天的记录吗？')) return;
+    if (!window.confirm('确定清空这一天的计划和今日小记吗？')) return;
 
     delete records[state.selectedKey];
     if (!saveRecords()) {
@@ -1822,6 +2002,35 @@
   document.getElementById('btnToday').addEventListener('click', goToday);
   document.getElementById('btnSave').addEventListener('click', handleSave);
   document.getElementById('btnClear').addEventListener('click', handleClear);
+
+  /* ---------- 今日小记：双击编辑，退出自动保存 ---------- */
+  noteValueEl.addEventListener('dblclick', startNoteEdit);
+  noteValueEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      startNoteEdit();
+    }
+  });
+
+  noteInputEl.addEventListener('blur', commitNote);
+  noteInputEl.addEventListener('input', autoGrowNote);
+  noteInputEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      noteInputEl.blur();     // 触发 blur 自动保存
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      e.stopPropagation();
+      commitNote();
+    }
+  });
+
+  // 关闭 / 切走页面时，正在编辑的小记也落盘
+  window.addEventListener('pagehide', function () {
+    if (noteEditing) commitNote();
+  });
 
   /* ---------- 滑动选日期 ---------- */
 
