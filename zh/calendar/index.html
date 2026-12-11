@@ -403,6 +403,31 @@
     color: #5c7183;
   }
 
+  .note-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .note-refresh {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    padding: 1px 9px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+
+  .note-refresh:hover { color: var(--accent); border-color: var(--accent); }
+
+  .note-refresh.is-busy {
+    opacity: .55;
+    pointer-events: none;
+  }
+
   .note-value {
     font-size: 13px;
     line-height: 1.65;
@@ -801,7 +826,7 @@
     color: #cfe0ea;
   }
 
-  /* ---------- 留言条（giscus） ---------- */
+  /* ---------- 留言条 ---------- */
   .guestbook {
     margin-top: 14px;
     padding: 14px 18px 18px;
@@ -834,46 +859,100 @@
     color: var(--muted);
   }
 
-  .guestbook-body { margin-top: 14px; min-height: 80px; }
-
-  .guestbook-placeholder {
+  .guestbook-form {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 22px 12px;
-    border: 1px dashed var(--line-strong);
-    border-radius: 10px;
-    color: var(--muted);
-    font-size: 12.5px;
-    text-align: center;
+    gap: 8px;
+    margin-top: 12px;
   }
 
-  .guestbook-placeholder strong { color: #bcccd8; font-weight: 650; }
-
-  .guestbook-refresh {
-    margin-left: auto;
+  .guestbook-name,
+  .guestbook-text {
+    width: 100%;
+    padding: 7px 10px;
     border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: transparent;
-    padding: 2px 10px;
+    border-radius: 8px;
+    background: #111820;
+    color: var(--ink);
+    font-size: 13px;
+  }
+
+  .guestbook-name { height: 34px; font-family: var(--mono); }
+
+  .guestbook-text {
+    line-height: 1.6;
+    min-height: 68px;
+    max-height: 180px;
+    resize: vertical;
+  }
+
+  .guestbook-name:focus,
+  .guestbook-text:focus { outline: none; border-color: var(--accent); }
+
+  .guestbook-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .guestbook-status {
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
-    cursor: pointer;
-    transition: color .15s, border-color .15s;
+    min-height: 14px;
   }
 
-  .guestbook-refresh:hover { color: var(--accent); border-color: var(--accent); }
-
-  .guestbook-refresh.is-busy {
-    opacity: .55;
-    pointer-events: none;
+  .guestbook-list {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 320px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #2f3f4d transparent;
   }
 
-  .guestbook .giscus { margin: 0; }
+  .guestbook-list::-webkit-scrollbar { width: 8px; }
+  .guestbook-list::-webkit-scrollbar-track { background: transparent; }
+  .guestbook-list::-webkit-scrollbar-thumb {
+    background: #2f3f4d;
+    border-radius: 4px;
+  }
 
-  .guestbook .giscus-frame { width: 100%; border: none; }
+  .guestbook-item { display: flex; flex-direction: column; gap: 2px; }
+
+  .guestbook-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: #6f8391;
+  }
+
+  .guestbook-name-text { color: #bcd2e1; font-weight: 650; }
+
+  .guestbook-message {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #cfe0ec;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .guestbook-empty {
+    margin: 0;
+    padding: 6px 0 2px;
+    color: #6f8391;
+    font-size: 12.5px;
+  }
 
   /* ---------- 滑动选日期 ---------- */
   .date-strip {
@@ -1112,7 +1191,11 @@
       <div class="note-block">
         <div class="note-head">
           <span class="note-label">今日小记</span>
-          <span class="note-hint" id="noteHint">双击编辑</span>
+          <div class="note-tools">
+            <span class="note-hint" id="noteHint">双击编辑</span>
+            <button class="note-refresh" type="button" id="btnRefreshAll"
+                    title="重新读取小记和留言">⟳ 刷新</button>
+          </div>
         </div>
         <div class="note-value" id="noteValue" tabindex="0" role="button"
              aria-label="今日小记，双击或按回车编辑"></div>
@@ -1142,17 +1225,28 @@
     <p>「今日小记」双击即可写随笔，点击别处或按 <kbd>Esc</kbd> 退出时自动保存，不需要按按钮；写得多时，查看区可上下滚动翻阅，编辑框内也能滚动。</p>
     <p>顶部搜索框会检索你写过的全部记录，点击结果可直接跳转到对应日期；支持 <kbd>Ctrl</kbd>+<kbd>K</kbd> 聚焦搜索、<kbd>Esc</kbd> 关闭结果。搜索框下方的日期条可以左右滑动，或点两侧箭头按天切换，松手即选中中间的日期。</p>
     <p>所有数据只写入浏览器本地存储（localStorage），不经过服务器、不需要登录。清除浏览器站点数据、使用无痕模式或更换设备后，内容不会保留，重要计划建议自行备份。</p>
-    <p>最下方的「留言条」由 giscus 提供：留言会存进本站仓库的 Discussions，需要登录 GitHub 账号才能发布；你的每日记录不会上传，和留言互不影响。</p>
+    <p>最下方的「留言条」留个名字、写句话就能发送；点「今日小记」旁的「刷新」会同时刷新小记和留言。</p>
   </details>
 
-  <!-- 留言条：别人看到后可以在这里留言（giscus / GitHub Discussions） -->
+  <!-- 留言条：留个名字即可发送 -->
   <section class="guestbook" aria-label="留言条">
     <div class="guestbook-head">
       <h2 class="guestbook-title">留言条</h2>
-      <p class="guestbook-desc">看到这里的话，留句话给我吧</p>
-      <button class="guestbook-refresh" type="button" id="btnGuestRefresh" aria-label="刷新留言">⟳ 刷新留言</button>
+      <p class="guestbook-desc">留个名字，随便说点什么吧</p>
     </div>
-    <div class="guestbook-body" id="guestbook"></div>
+
+    <form class="guestbook-form" id="guestbookForm">
+      <input class="guestbook-name" id="guestbookName" type="text" maxlength="20"
+             placeholder="你的名字" autocomplete="nickname" aria-label="你的名字">
+      <textarea class="guestbook-text" id="guestbookText" rows="3" maxlength="500"
+                placeholder="想说的话…（Ctrl + Enter 发送）" aria-label="留言内容"></textarea>
+      <div class="guestbook-actions">
+        <span class="guestbook-status" id="guestbookStatus" role="status" aria-live="polite"></span>
+        <button class="btn primary" type="submit">发送留言</button>
+      </div>
+    </form>
+
+    <ul class="guestbook-list" id="guestbookList" aria-label="留言列表"></ul>
   </section>
 
 </main>
@@ -2272,6 +2366,20 @@
     showToast('已同步其它标签页的修改');
   });
 
+  /* ---------- 小记旁的「刷新」：重读小记，留言由下方留言条脚本同步刷新 ---------- */
+  const btnRefreshAll = document.getElementById('btnRefreshAll');
+  if (btnRefreshAll) {
+    btnRefreshAll.addEventListener('click', function () {
+      if (noteEditing) commitNote();   // 正在编辑先落盘，避免刷新丢内容
+      loadRecordsIntoMemory();
+      renderNote();
+      renderCalendar();
+      btnRefreshAll.classList.add('is-busy');
+      setTimeout(function () { btnRefreshAll.classList.remove('is-busy'); }, 500);
+      showToast('已刷新小记与留言');
+    });
+  }
+
   /* ============================================================
    * 7. 启动
    * ============================================================ */
@@ -2282,80 +2390,137 @@
 })();
 </script>
 
-<!-- 留言条：由 giscus 提供（基于 GitHub Discussions），配置齐全后自动渲染 -->
+<!-- 留言条：留个名字即可发送，刷新按钮会重新读取留言 -->
 <script>
 (function () {
   'use strict';
 
-  // 开启留言板只需补齐 categoryId：
-  // 1. 仓库 Settings → Features 勾选 Discussions，并新建分类「留言」（建议 Announcements 类型）
-  // 2. 到 https://github.com/apps/giscus 安装 App 并授权该仓库
-  // 3. 打开 https://giscus.app/zh-CN，仓库填 Daming996gt/compiling-space，分类选「留言」
-  //    复制生成代码里的 data-category-id（形如 DIC_kwDO...）填到下面的 categoryId
-  var GISCUS_CONFIG = {
-    repo: 'Daming996gt/compiling-space',
-    repoId: 'R_kgDOV0heYA',
-    category: '留言',
-    categoryId: '',
-    mapping: 'pathname',
-    lang: 'zh-CN',
-    theme: 'transparent_dark'
-  };
+  var STORE_KEY = 'compiling-calendar.guestbook.v1';
+  var NAME_KEY = 'compiling-calendar.guestbook.name';
 
-  var mount = document.getElementById('guestbook');
-  var btnRefresh = document.getElementById('btnGuestRefresh');
-  if (!mount) return;
+  var form = document.getElementById('guestbookForm');
+  var nameEl = document.getElementById('guestbookName');
+  var textEl = document.getElementById('guestbookText');
+  var statusEl = document.getElementById('guestbookStatus');
+  var listEl = document.getElementById('guestbookList');
+  var refreshBtn = document.getElementById('btnRefreshAll');
+  if (!form || !listEl) return;
 
-  function showPlaceholder() {
-    mount.innerHTML =
-      '<div class="guestbook-placeholder">' +
-        '<strong>留言板还在接线中</strong>' +
-        '<span>稍后再来看看～</span>' +
-      '</div>';
+  function load() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (m) {
+        return m && typeof m.text === 'string' && m.text.trim();
+      });
+    } catch (err) {
+      return [];
+    }
   }
 
-  // 重新挂载 giscus，拉取最新留言；「刷新留言」按钮也走这里
-  function mountGiscus() {
-    mount.innerHTML = '';
+  function save(list) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(-200)));
+    } catch (err) {}
+  }
 
-    if (!GISCUS_CONFIG.categoryId) {
-      showPlaceholder();
-      console.info('[留言条] 尚未配置 giscus：按 index.html 末尾注释补上 categoryId 即可启用。');
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  function formatTime(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+           ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function render() {
+    var list = load();
+    listEl.innerHTML = '';
+
+    if (!list.length) {
+      var empty = document.createElement('li');
+      empty.className = 'guestbook-empty';
+      empty.textContent = '还没有留言，来做第一个吧。';
+      listEl.appendChild(empty);
       return;
     }
 
-    var s = document.createElement('script');
-    s.src = 'https://giscus.app/client.js';
-    s.async = true;
-    s.crossOrigin = 'anonymous';
-    s.setAttribute('data-repo', GISCUS_CONFIG.repo);
-    s.setAttribute('data-repo-id', GISCUS_CONFIG.repoId);
-    s.setAttribute('data-category', GISCUS_CONFIG.category);
-    s.setAttribute('data-category-id', GISCUS_CONFIG.categoryId);
-    s.setAttribute('data-mapping', GISCUS_CONFIG.mapping);
-    s.setAttribute('data-strict', '0');
-    s.setAttribute('data-reactions-enabled', '1');
-    s.setAttribute('data-emit-metadata', '0');
-    s.setAttribute('data-input-position', 'top');
-    s.setAttribute('data-theme', GISCUS_CONFIG.theme);
-    s.setAttribute('data-lang', GISCUS_CONFIG.lang);
-    s.setAttribute('data-loading', 'lazy');
-    mount.appendChild(s);
+    list.sort(function (a, b) { return (b.time || 0) - (a.time || 0); })
+      .forEach(function (m) {
+        var li = document.createElement('li');
+        li.className = 'guestbook-item';
+
+        var meta = document.createElement('div');
+        meta.className = 'guestbook-meta';
+
+        var who = document.createElement('span');
+        who.className = 'guestbook-name-text';
+        who.textContent = m.name || '匿名';
+
+        var when = document.createElement('span');
+        when.textContent = m.time ? formatTime(m.time) : '';
+
+        var body = document.createElement('p');
+        body.className = 'guestbook-message';
+        body.textContent = m.text;
+
+        meta.appendChild(who);
+        meta.appendChild(when);
+        li.appendChild(meta);
+        li.appendChild(body);
+        listEl.appendChild(li);
+      });
   }
 
-  mountGiscus();
+  function submit() {
+    var text = textEl.value.trim();
+    var name = (nameEl.value.trim() || '匿名').slice(0, 20);
 
-  if (btnRefresh) {
-    btnRefresh.addEventListener('click', function () {
-      btnRefresh.classList.add('is-busy');
-      btnRefresh.textContent = '刷新中…';
-      mountGiscus();
-      setTimeout(function () {
-        btnRefresh.classList.remove('is-busy');
-        btnRefresh.textContent = '⟳ 刷新留言';
-      }, 900);
-    });
+    if (!text) {
+      statusEl.textContent = '先写点内容再发送';
+      textEl.focus();
+      return;
+    }
+
+    var list = load();
+    list.push({ name: name, text: text, time: Date.now() });
+    save(list);
+
+    try { localStorage.setItem(NAME_KEY, name); } catch (err) {}
+
+    textEl.value = '';
+    statusEl.textContent = '已发送';
+    render();
+    setTimeout(function () { statusEl.textContent = ''; }, 1600);
   }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    submit();
+  });
+
+  // Ctrl / Cmd + Enter 直接发送，不用点按钮
+  textEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      submit();
+    }
+  });
+
+  // 记住上次用的名字
+  try {
+    var savedName = localStorage.getItem(NAME_KEY);
+    if (savedName) nameEl.value = savedName;
+  } catch (err) {}
+
+  // 小记旁的刷新按钮：留言一起重新读取
+  if (refreshBtn) refreshBtn.addEventListener('click', render);
+
+  // 其它标签页发了留言，本页同步
+  window.addEventListener('storage', function (e) {
+    if (e.key === STORE_KEY) render();
+  });
+
+  render();
 })();
 </script>
 </body>
