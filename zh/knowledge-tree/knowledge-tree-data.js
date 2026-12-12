@@ -850,6 +850,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-11",
           "children": []
+        },
+        {
+          "id": "KT-062",
+          "title": "#include <stdio.h>",
+          "tags": [
+            "待分类",
+            "千问"
+          ],
+          "definition": "#include <stdio.h> double fac(int n) { if (n <= 1) return 1; else return n * fac(n - 1); } int main(void) { printf(\"8! = %.0f\\n\", fac(8)); printf(\"10! = %.0f\\n\", fac(10)); printf(\"18! = %.0f\\n\", fac(18)); return 0; }",
+          "attrs": [],
+          "context": "来源 千问 · 2026-12-12｜原始提问：#include <stdio.h>",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-12",
+          "children": []
         }
       ]
     },
