@@ -925,6 +925,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-12",
           "children": []
+        },
+        {
+          "id": "KT-067",
+          "title": "How to Use AI Properly on Colleg…",
+          "tags": [
+            "待分类",
+            "Chatbox"
+          ],
+          "definition": "How to Use AI Properly on College Campus Today, AI is becoming common on college campuses. It can help students find information, understand difficult ideas and improve their writing. However, we should use it as a tool,…",
+          "attrs": [],
+          "context": "来源 Chatbox · 2026-12-12｜原始提问：How to Use AI Properly on College Campus Today, AI is becomi",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-12",
+          "children": []
         }
       ]
     },
