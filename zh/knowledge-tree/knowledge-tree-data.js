@@ -910,6 +910,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-12",
           "children": []
+        },
+        {
+          "id": "KT-066",
+          "title": "write an essay on the topic of “…",
+          "tags": [
+            "待分类",
+            "Chatbox"
+          ],
+          "definition": "write an essay on the topic of “ Using Social Media properly”about 120 words.",
+          "attrs": [],
+          "context": "来源 Chatbox · 2026-12-12｜原始提问：write an essay on the topic of “ Using Social Media properly",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-12",
+          "children": []
         }
       ]
     },
