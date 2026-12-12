@@ -955,6 +955,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-12",
           "children": []
+        },
+        {
+          "id": "KT-069",
+          "title": "powershell -ExecutionPolicy Bypa…",
+          "tags": [
+            "待分类",
+            "Trae"
+          ],
+          "definition": "powershell -ExecutionPolicy Bypass -File d:\\bx\\scripts\\start-all.ps1",
+          "attrs": [],
+          "context": "来源 Trae · 2026-12-13｜原始提问：powershell -ExecutionPolicy Bypass -File d:\\bx\\scripts\\start",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-13",
+          "children": []
         }
       ]
     },
