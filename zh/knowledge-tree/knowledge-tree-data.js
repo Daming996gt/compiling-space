@@ -940,6 +940,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-12",
           "children": []
+        },
+        {
+          "id": "KT-068",
+          "title": "Using Social Media Properly Soci…",
+          "tags": [
+            "待分类",
+            "Chatbox"
+          ],
+          "definition": "Using Social Media Properly Social media is part of our daily life. It helps us keep in touch with friends, learn new things and share our ideas. However, spending too much time on it may affect our studies. To use socia…",
+          "attrs": [],
+          "context": "来源 Chatbox · 2026-12-12｜原始提问：Using Social Media Properly Social media is part of our dail",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-12",
+          "children": []
         }
       ]
     },
