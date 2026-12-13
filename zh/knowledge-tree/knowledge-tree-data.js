@@ -985,6 +985,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-13",
           "children": []
+        },
+        {
+          "id": "KT-071",
+          "title": "前导码就是按方向键时，getch() 第一次读到的提示码，告诉程…",
+          "tags": [
+            "待分类",
+            "Chatbox"
+          ],
+          "definition": "前导码就是按方向键时，getch() 第一次读到的提示码，告诉程序：“这不是普通字符，后面还要再读一次",
+          "attrs": [],
+          "context": "来源 Chatbox · 2026-12-13｜原始提问：前导码就是按方向键时，getch() 第一次读到的提示码，告诉程序：“这不是普通字符，后面还要再读一次",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-13",
+          "children": []
         }
       ]
     },
