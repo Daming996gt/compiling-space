@@ -383,6 +383,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-12",
               "children": []
+            },
+            {
+              "id": "KT-079",
+              "title": "$ErrorActionPreference = 'Stop'",
+              "tags": [
+                "硬件",
+                "Chatbox"
+              ],
+              "definition": "$ErrorActionPreference = 'Stop' $raw = @' [T]从“能写”到“该写”：程序设计新技术语境下的职业道德重构 [AM]摘要：以 AI 辅助编程、低代码平台、云原生与开源供应链为代表的新技术，正在把程序设计的门槛降到前所未有的低点，同时把职业伦理的灰色地带扩展到前所未有的宽度。本文认为，新技术的伦理挑战并不主要来自“技术本身不道德”，而来自它系统性地稀释了责任、模糊了署名、隐藏了后果，使传统职业道德规…",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-15｜原始提问：$ErrorActionPreference = 'Stop'",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-15",
+              "children": []
             }
           ]
         }
