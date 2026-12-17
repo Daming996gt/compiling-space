@@ -158,6 +158,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-13",
               "children": []
+            },
+            {
+              "id": "KT-092",
+              "title": "//贪吃蛇最终版",
+              "tags": [
+                "中断与定时器",
+                "Chatbox"
+              ],
+              "definition": "//贪吃蛇最终版 //分工:尹一铭:基础玩法框架搭建,王均杰:双蛇玩法,赵彬:腐烂果实玩法 #include <stdio.h> #include <string.h> #include <stdlib.h> //rand srand等函数 #include <math.h> #include <time.h> //设置随机种子 #include <conio.h>//控制台的输入和输出 #include <Windows.h> #de…",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-17｜原始提问：//贪吃蛇最终版",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-17",
+              "children": []
             }
           ]
         },
