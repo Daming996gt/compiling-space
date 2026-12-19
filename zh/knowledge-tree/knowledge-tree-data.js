@@ -1435,6 +1435,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-18",
           "children": []
+        },
+        {
+          "id": "KT-101",
+          "title": "git config --global user.name \"D…",
+          "tags": [
+            "待分类",
+            "Chatbox"
+          ],
+          "definition": "git config --global user.name \"Daming996gt\"",
+          "attrs": [],
+          "context": "来源 Chatbox · 2026-12-19｜原始提问：git config --global user.name \"Daming996gt\"",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-19",
+          "children": []
         }
       ]
     },
