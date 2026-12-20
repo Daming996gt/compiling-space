@@ -327,9 +327,192 @@
     return h + '</div>';
   }
 
+  /* ---------- 在线评测（设计题） ---------- */
+  var runtimeQ = {};
+  var JUDGE = {
+    endpoint: 'https://wandbox.org/api/compile.json',
+    compiler: 'gcc-13.2.0-c',
+    timeout: 35000
+  };
+
+  function prepareSource(code) {
+    return String(code || '').replace(
+      /^[ \t]*#include[ \t]*<conio\.h>[ \t]*$/gm,
+      '/* conio.h 在在线评测（Linux/gcc）里不存在，已自动移除 */'
+    );
+  }
+
+  function normOut(s) {
+    return String(s == null ? '' : s)
+      .replace(/\r\n/g, '\n')
+      .split('\n')
+      .map(function (l) { return l.replace(/[ \t]+$/, ''); })
+      .join('\n')
+      .replace(/^\n+/, '')
+      .replace(/\n+$/, '');
+  }
+
+  function judgePanel(q) {
+    if (q.type !== 'design') return '';
+    var hasTests = !!(q.tests && q.tests.length);
+    var first = hasTests ? (q.tests[0].input || '') : '';
+    return '<div class="judge" data-judge="' + q.uid + '">' +
+      '<div class="judge-bar">' +
+        '<button class="btn btn-sm primary" data-act="judge-run" data-uid="' + q.uid + '">▶ 运行</button>' +
+        '<button class="btn btn-sm" data-act="judge-all" data-uid="' + q.uid + '"' +
+          (hasTests ? '' : ' disabled') + '>评测全部测试点</button>' +
+        '<span class="judge-hint">在线 gcc 13 · 需联网</span>' +
+      '</div>' +
+      '<div class="judge-in"><label>标准输入</label>' +
+        '<textarea data-act="judge-input" data-uid="' + q.uid + '" rows="2" spellcheck="false"' +
+        ' placeholder="程序不需要输入时留空">' + esc(first) + '</textarea>' +
+      '</div>' +
+      '<div class="judge-out" data-out="' + q.uid + '"></div>' +
+      '</div>';
+  }
+
+  function currentCode(uid) {
+    var ta = document.querySelector('textarea[data-act="code"][data-uid="' + uid + '"]');
+    return ta ? ta.value : '';
+  }
+  function judgeInputValue(uid) {
+    var ta = document.querySelector('textarea[data-act="judge-input"][data-uid="' + uid + '"]');
+    return ta ? ta.value : '';
+  }
+  function setJudgeOut(uid, html) {
+    var box = document.querySelector('.judge-out[data-out="' + uid + '"]');
+    if (box) box.innerHTML = html;
+  }
+  function setJudgeBusy(uid, busy) {
+    var panel = document.querySelector('.judge[data-judge="' + uid + '"]');
+    if (!panel) return;
+    var btns = panel.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      if (busy) { btns[i].dataset.wasOff = btns[i].disabled ? '1' : ''; btns[i].disabled = true; }
+      else { btns[i].disabled = btns[i].dataset.wasOff === '1'; }
+    }
+    panel.classList.toggle('busy', busy);
+  }
+
+  function callWandbox(code, stdin) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, JUDGE.timeout);
+    return fetch(JUDGE.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code: prepareSource(code),
+        stdin: stdin || '',
+        compiler: JUDGE.compiler,
+        options: 'warning',
+        save: false
+      }),
+      signal: ctrl.signal
+    }).then(function (res) {
+      if (!res.ok) throw new Error('评测服务返回 ' + res.status);
+      return res.json();
+    }).finally(function () { clearTimeout(timer); });
+  }
+
+  function judgeState(r) {
+    if (r.compiler_error) return { k: 'ce', t: '编译错误' };
+    if (r.program_error) return { k: 're', t: '运行错误' };
+    if (String(r.status) !== '0') return { k: 're', t: '运行错误' };
+    return { k: 'ok', t: '运行完成' };
+  }
+
+  /* 模板 main 常常把参数写死（教材样张写法），此时喂标准输入没有意义 */
+  function readsStdin(code) {
+    var i = String(code || '').lastIndexOf('main');
+    var seg = i >= 0 ? String(code).slice(i) : String(code || '');
+    return /scanf\s*\(|gets\s*\(|fgets\s*\(|getchar\s*\(/.test(seg);
+  }
+
+  function judgeFail(e) {
+    var msg = e && e.name === 'AbortError' ? '请求超时，稍后再试' : '无法连接评测服务（' + (e && e.message ? e.message : '网络错误') + '）';
+    return '<div class="jr wa"><div class="jr-head">评测未完成</div><p>' + esc(msg) +
+      '</p><p class="muted">可复制代码到本地编译器运行，或对照下方测试点手动检查。</p></div>';
+  }
+
+  function judgeRun(uid) {
+    var code = currentCode(uid);
+    var stdin = judgeInputValue(uid);
+    var noRead = !readsStdin(code) && normOut(stdin).length > 0;
+    setJudgeBusy(uid, true);
+    setJudgeOut(uid, '<div class="jr loading">编译运行中…</div>');
+    callWandbox(code, stdin).then(function (r) {
+      var st = judgeState(r);
+      if (st.k === 'ce') {
+        setJudgeOut(uid, '<div class="jr ce"><div class="jr-head">编译未通过</div><pre>' +
+          esc(r.compiler_error) + '</pre></div>');
+        return;
+      }
+      setJudgeOut(uid, '<div class="jr">' +
+        '<div class="jr-head">' + st.t + (r.program_error ? ' · stderr：' + esc(String(r.program_error).slice(0, 300)) : '') + '</div>' +
+        (noRead ? '<div class="jr-tip">模板里的 main 没有读入数据（参数是写死的），标准输入不会生效。要让程序读取输入，请把 main 改成用 scanf 读入。</div>' : '') +
+        '<div class="jr-grid"><div><span>输出</span><pre>' +
+        esc(r.program_output ? r.program_output : '（无输出）') + '</pre></div></div>' +
+        '</div>');
+    }).catch(function (e) {
+      setJudgeOut(uid, judgeFail(e));
+    }).finally(function () {
+      setJudgeBusy(uid, false);
+    });
+  }
+
+  function judgeAll(uid) {
+    var q = runtimeQ[uid];
+    if (!q || !q.tests || !q.tests.length) return;
+    var code = currentCode(uid);
+    var useInput = readsStdin(code);
+    var list = useInput ? q.tests : q.tests.slice(0, 1);
+    var tip = useInput ? '' :
+      '<div class="jr-tip">模板的 main 把参数写死了，只评测测试点 1。若要按输入评测全部测试点，请自行把 main 改成用 scanf 读取数据。</div>';
+    var rows = [];
+    var pass = 0;
+    var total = list.length;
+    setJudgeBusy(uid, true);
+
+    var chain = Promise.resolve();
+    list.forEach(function (t, i) {
+      chain = chain.then(function () {
+        setJudgeOut(uid, '<div class="jr loading">正在评测测试点 ' + (i + 1) + ' / ' + total + ' …</div>');
+        return callWandbox(code, t.input || '').then(function (r) {
+          var st = judgeState(r);
+          var ok = st.k === 'ok' && normOut(r.program_output) === normOut(t.output);
+          if (ok) pass++;
+          rows.push('<div class="jr ' + (ok ? 'ok' : (st.k === 'ce' ? 'ce' : 'wa')) + '">' +
+            '<div class="jr-head">测试点 ' + (i + 1) + ' · ' + (ok ? '通过' : st.t) + '</div>' +
+            (st.k === 'ce'
+              ? '<pre>' + esc(r.compiler_error) + '</pre>'
+              : '<div class="jr-grid">' +
+                '<div><span>输入</span><pre>' + esc(t.input ? t.input : '（无）') + '</pre></div>' +
+                '<div><span>期望</span><pre>' + esc(t.output || '') + '</pre></div>' +
+                '<div><span>实际</span><pre>' + esc(r.program_output ? r.program_output : '（无输出）') + '</pre></div>' +
+                '</div>') +
+            '</div>');
+          if (st.k === 'ce') throw new Error('__CE__');
+        });
+      });
+    });
+
+    chain.then(function () {
+      setJudgeOut(uid, tip + '<div class="jr-sum">通过 <b>' + pass + '</b> / ' + total + '</div>' + rows.join(''));
+    }).catch(function (e) {
+      if (e && e.message === '__CE__') {
+        setJudgeOut(uid, tip + rows.join(''));
+      } else {
+        setJudgeOut(uid, tip + rows.join('') + judgeFail(e));
+      }
+    }).finally(function () {
+      setJudgeBusy(uid, false);
+    });
+  }
+
   /* 主观题区域：code 编辑器 + 参考答案 + 测试点 */
   var editorOpen = {};
   function subjectArea(q, mode, rec) {
+    runtimeQ[q.uid] = q;
     var defaultCode = q.template || '';
     var code = rec && rec.code != null ? rec.code : defaultCode;
     var scope = mode === 'bank' ? 'bank' : 'paper';
@@ -356,6 +539,7 @@
         h += '<div class="explain"><span class="lb">参考答案</span>' + (q.answer || '暂无参考答案') + '</div>';
       }
     }
+    h += judgePanel(q);
     h += testsBox(q);
     return h;
   }
@@ -516,6 +700,9 @@
       return;
     }
 
+    if (act === 'judge-run') { judgeRun(el.dataset.uid); return; }
+    if (act === 'judge-all') { judgeAll(el.dataset.uid); return; }
+
     if (act === 'toggle-editor') {
       var uidE = el.dataset.uid;
       editorOpen[uidE] = !editorOpen[uidE];
@@ -667,6 +854,11 @@
 
   /* 快捷键：题库模式 A/B/C/D + 方向键 */
   document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      var ta = e.target.closest ? e.target.closest('textarea[data-act="code"]') : null;
+      if (ta) { e.preventDefault(); judgeRun(ta.dataset.uid); }
+      return;
+    }
     if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
     var r = route();
     if (r.name !== 'bank') return;
