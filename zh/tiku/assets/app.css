@@ -328,6 +328,42 @@ pre.code{
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ===== 设计题 OJ 布局 ===== */
+.oj{display:flex;flex-direction:column;gap:12px}
+.oj-map{
+  position:sticky;top:0;z-index:12;padding:8px 10px;border-radius:var(--radius);
+  background:var(--card);border:1px solid var(--line);
+}
+.oj-map-in{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.oj-map-in::-webkit-scrollbar{display:none}
+.oj-map .qbtn{width:34px;height:28px;aspect-ratio:auto;flex:0 0 auto}
+.oj-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;align-items:start}
+.oj-left,.oj-right{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;min-width:0;
+}
+.oj-right{position:sticky;top:58px}
+.oj-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.oj-tool{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.oj-tool .file{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-right:auto}
+.oj-kbd{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.oj-editor{
+  display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  background:#080a0e;
+}
+[data-theme="light"] .oj-editor{background:#fbf8f1}
+.oj-gutter{
+  flex:0 0 auto;padding:12px 8px;text-align:right;white-space:pre;overflow:hidden;
+  font-family:var(--mono);font-size:12.5px;line-height:1.65;color:var(--muted);
+  user-select:none;border-right:1px solid var(--line);background:rgba(127,127,127,.05);
+}
+.oj-editor textarea.oj-code{
+  flex:1;min-width:0;min-height:360px;resize:vertical;border:none;outline:none;background:transparent;
+  color:var(--text);font-family:var(--mono);font-size:12.5px;line-height:1.65;padding:12px;
+  tab-size:4;
+}
+[data-theme="light"] .oj-editor textarea.oj-code{color:#26221c}
+
 /* ===== 在线评测 ===== */
 .judge{margin-top:14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--card-2);overflow:hidden}
 .judge-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
@@ -379,6 +415,9 @@ pre.code{
   .grid-types{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
   .grid-papers{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))}
   .practice{grid-template-columns:1fr}
+  .oj-body{grid-template-columns:1fr}
+  .oj-right{position:static}
+  .oj-left,.oj-right{padding:16px 15px}
   .qmap{position:static}
   .qmap-grid{grid-template-columns:repeat(10,1fr)}
 }

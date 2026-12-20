@@ -231,6 +231,8 @@
     }
     if (ui.idx >= list.length) ui.idx = list.length - 1;
     var q = list[ui.idx];
+    if (type === 'design') return renderOJ(list, q);
+
     var map = list.map(function (item, i) {
       var r = S.bank[item.uid];
       var cls = 'qbtn';
@@ -256,6 +258,75 @@
           '</div>' +
         '</div>' +
       '</div>';
+  }
+
+  /* ---------- 设计题：OJ 分栏作答 ---------- */
+  function renderOJ(list, q) {
+    var rec = S.bank[q.uid] || {};
+    var map = list.map(function (item, i) {
+      var r = S.bank[item.uid];
+      var cls = 'qbtn';
+      if (r) cls += r.ok === false ? ' wrong' : ' done';
+      if (i === ui.idx) cls += ' now';
+      return '<button class="' + cls + '" data-act="goto-q" data-idx="' + i + '">' + (i + 1) + '</button>';
+    }).join('');
+
+    return head('返回总览', META.design.name, chips('design')) +
+      '<div class="oj">' +
+        '<div class="oj-map"><div class="oj-map-in">' + map + '</div></div>' +
+        '<div class="oj-body">' +
+          '<section class="oj-left">' + ojStatement(q, rec) + '</section>' +
+          '<section class="oj-right">' + ojWorkbench(q, rec) + '</section>' +
+        '</div>' +
+        '<div class="qfoot">' +
+          '<button class="btn btn-sm" data-act="prev-q"' + (ui.idx === 0 ? ' disabled' : '') + '>← 上一题</button>' +
+          '<span class="idx">' + esc(q.title ? q.title.replace(/（[^）]*）/g, '') : '设计题') +
+            ' · ' + (ui.idx + 1) + '/' + list.length + '</span>' +
+          '<button class="btn btn-sm" data-act="next-q"' + (ui.idx >= list.length - 1 ? ' disabled' : '') + '>下一题 →</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function ojStatement(q, rec) {
+    var sets = (q.sets || []).length
+      ? '<span class="qset">出现于 ' + q.sets.slice(0, 4).join('、') +
+        (q.sets.length > 4 ? ' 等 ' + q.sets.length + ' 套' : '') + '</span>' : '';
+    var h = '<div class="qhead">' +
+      '<span class="qno">' + esc(q.title ? q.title.replace(/（[^）]*）/g, '') : '设计题') + '</span>' +
+      '<span class="qtag">设计题</span>' + sets + '</div>' +
+      '<div class="stem">' + q.body + '</div>';
+
+    h += '<div class="oj-actions">' +
+      '<button class="btn btn-sm" data-act="toggle-ref" data-uid="' + q.uid + '">' +
+      (rec.showRef ? '收起参考答案' : '查看参考答案') + '</button>' +
+      '<button class="btn btn-sm ' + (rec.done ? 'primary' : '') + '" data-act="mark-done" data-uid="' + q.uid + '">' +
+      (rec.done ? '已标记完成 ✓' : '标记完成') + '</button></div>';
+    if (rec.showRef) {
+      h += '<div class="explain"><span class="lb">参考答案</span>' + (q.answer || '暂无参考答案') + '</div>';
+    }
+    h += testsBox(q);
+    return h;
+  }
+
+  function ojWorkbench(q, rec) {
+    runtimeQ[q.uid] = q;
+    var code = rec.code != null ? rec.code : (q.template || '');
+    var lines = code.split('\n').length;
+    var nums = [];
+    for (var i = 1; i <= lines; i++) nums.push(i);
+
+    return '<div class="oj-tool">' +
+        '<span class="file">design.c</span>' +
+        '<button class="btn btn-sm ghost" data-act="reset-code" data-scope="bank" data-uid="' + q.uid + '">恢复模板</button>' +
+        '<button class="btn btn-sm ghost" data-act="copy-code" data-scope="bank" data-uid="' + q.uid + '">复制代码</button>' +
+        '<span class="oj-kbd">Ctrl + Enter 运行</span>' +
+      '</div>' +
+      '<div class="oj-editor">' +
+        '<div class="oj-gutter">' + nums.join('\n') + '</div>' +
+        '<textarea class="oj-code" spellcheck="false" data-act="code" data-scope="bank" data-uid="' +
+          q.uid + '" placeholder="在这里写代码…">' + esc(code) + '</textarea>' +
+      '</div>' +
+      judgePanel(q);
   }
 
   function head(backTxt, title, extra) {
@@ -360,7 +431,7 @@
       '<div class="judge-bar">' +
         '<button class="btn btn-sm primary" data-act="judge-run" data-uid="' + q.uid + '">▶ 运行</button>' +
         '<button class="btn btn-sm" data-act="judge-all" data-uid="' + q.uid + '"' +
-          (hasTests ? '' : ' disabled') + '>评测全部测试点</button>' +
+          (hasTests ? '' : ' disabled') + '>提交评测</button>' +
         '<span class="judge-hint">在线 gcc 13 · 需联网</span>' +
       '</div>' +
       '<div class="judge-in"><label>标准输入</label>' +
@@ -415,7 +486,9 @@
   }
 
   function judgeState(r) {
-    if (r.compiler_error) return { k: 'ce', t: '编译错误' };
+    /* wandbox 会把 warning 也放进 compiler_error，只有真 error 才算编译失败 */
+    var err = String(r.compiler_error || '');
+    if (/error:/i.test(err) || /undefined reference to/i.test(err)) return { k: 'ce', t: '编译错误' };
     if (r.program_error) return { k: 're', t: '运行错误' };
     if (String(r.status) !== '0') return { k: 're', t: '运行错误' };
     return { k: 'ok', t: '运行完成' };
@@ -821,6 +894,15 @@
     if (!ta) return;
     var uid = ta.dataset.uid;
     var val = ta.value;
+    if (ta.classList.contains('oj-code')) {
+      var gut = ta.parentNode.querySelector('.oj-gutter');
+      if (gut) {
+        var n = val.split('\n').length;
+        var arr = [];
+        for (var i = 1; i <= n; i++) arr.push(i);
+        gut.textContent = arr.join('\n');
+      }
+    }
     if (ta.dataset.scope === 'bank') {
       var rec = S.bank[uid] || {};
       rec.code = val;
@@ -834,6 +916,15 @@
     }
     save();
   });
+
+  /* 编辑器行号跟随滚动 */
+  document.addEventListener('scroll', function (e) {
+    var ta = e.target;
+    if (ta && ta.classList && ta.classList.contains('oj-code')) {
+      var gut = ta.parentNode.querySelector('.oj-gutter');
+      if (gut) gut.scrollTop = ta.scrollTop;
+    }
+  }, true);
 
   /* 主题切换 */
   document.getElementById('theme-btn').addEventListener('click', function () {
