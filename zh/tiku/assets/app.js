@@ -413,6 +413,95 @@
     );
   }
 
+  /* ---- 自动把 main 里写死的实参改成从标准输入读入 ----
+     printf("%f ", fun(0.3, 10))  →  先 scanf 读 _p1/_p2，再 printf("%f ", fun(_p1, _p2))
+     只处理「实参全是数字字面量」的调用，标准库函数一律跳过。 */
+  var AUTO = { param: localStorage.getItem('xtiku_auto_param') !== '0' };
+  var STD_FUNCS = ['printf', 'scanf', 'sscanf', 'sprintf', 'puts', 'putchar', 'gets', 'fgets',
+    'fopen', 'fclose', 'fprintf', 'fscanf', 'malloc', 'calloc', 'free', 'strlen', 'strcpy',
+    'strcmp', 'strcat', 'system', 'pow', 'sqrt', 'fabs', 'exp', 'log', 'sin', 'cos', 'tan',
+    'exit', 'return', 'if', 'while', 'for', 'switch', 'sizeof', 'atoi', 'atof', 'rand',
+    'srand', 'time', 'abs', 'main'];
+
+  function matchBrace(code, openIdx) {
+    var depth = 0;
+    for (var i = openIdx; i < code.length; i++) {
+      var c = code[i];
+      if (c === '{') depth++;
+      else if (c === '}') { depth--; if (depth === 0) return i; }
+    }
+    return -1;
+  }
+
+  function autoParamReplace(code) {
+    var m = /(?:void|int)\s+main\s*\([^)]*\)\s*\{/.exec(code);
+    if (!m) return { code: code, count: 0 };
+    var open = m.index + m[0].length - 1;
+    var close = matchBrace(code, open);
+    if (close < 0) return { code: code, count: 0 };
+
+    var body = code.slice(open + 1, close);
+    var decls = [];
+    var fmts = [];
+    var refs = [];
+    var n = 0;
+
+    var newBody = body.replace(/([A-Za-z_]\w*)\s*\(([^()]*)\)/g, function (all, fn, args) {
+      if (STD_FUNCS.indexOf(fn) >= 0) return all;
+      var parts = args.split(',').map(function (s) { return s.trim(); });
+      if (!parts.length || parts[0] === '') return all;
+      var allNum = parts.every(function (p) { return /^-?\d+(\.\d+)?$/.test(p); });
+      if (!allNum) return all;
+      var mapped = parts.map(function (p) {
+        n++;
+        var isFloat = p.indexOf('.') >= 0;
+        var name = '_p' + n;
+        decls.push((isFloat ? 'double ' : 'int ') + name + ' = 0;');
+        fmts.push(isFloat ? '%lf' : '%d');
+        refs.push('&' + name);
+        return name;
+      });
+      return fn + '(' + mapped.join(', ') + ')';
+    });
+
+    if (n) {
+      newBody = '\n    ' + decls.join(' ') + ' scanf("' + fmts.join(' ') + '", ' + refs.join(', ') + ');\n' + newBody;
+    }
+
+    /* 规则 B：把「作为自定义函数实参的变量」的常量初始化也改成读入，
+       例如 int a = 3; myswap2(&a, &b); 里的 a、b */
+    var used = {};
+    newBody.replace(/([A-Za-z_]\w*)\s*\(([^()]*)\)/g, function (all, fn, args) {
+      if (STD_FUNCS.indexOf(fn) >= 0) return all;
+      args.split(',').forEach(function (a) {
+        var nm = a.trim().replace(/^&/, '');
+        if (/^[A-Za-z_]\w*$/.test(nm)) used[nm] = true;
+      });
+      return all;
+    });
+    if (Object.keys(used).length) {
+      newBody = newBody.replace(
+        /\b(int|double|float|long|char)\s+([A-Za-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?)\s*;/g,
+        function (all, type, name, val) {
+          if (!used[name] || /^_p\d+$/.test(name)) return all;
+          var isF = type === 'double' || type === 'float' || val.indexOf('.') >= 0;
+          n++;
+          return type + ' ' + name + ' = 0; scanf("' + (isF ? '%lf' : '%d') + '", &' + name + ');';
+        }
+      );
+    }
+
+    if (!n) return { code: code, count: 0 };
+    return { code: code.slice(0, open + 1) + newBody + code.slice(close), count: n };
+  }
+
+  function prepCode(code) {
+    var c = prepareSource(code);
+    if (!AUTO.param) return { code: c, count: 0 };
+    var r = autoParamReplace(c);
+    return { code: r.code, count: r.count };
+  }
+
   function normOut(s) {
     return String(s == null ? '' : s)
       .replace(/\r\n/g, '\n')
@@ -438,6 +527,8 @@
         '<textarea data-act="judge-input" data-uid="' + q.uid + '" rows="2" spellcheck="false"' +
         ' placeholder="程序不需要输入时留空">' + esc(first) + '</textarea>' +
       '</div>' +
+      '<label class="judge-auto"><input type="checkbox" data-act="judge-auto"' +
+        (AUTO.param ? ' checked' : '') + '><span>自动替换程序里写死的参数（改成从上面的输入读入）</span></label>' +
       '<div class="judge-out" data-out="' + q.uid + '"></div>' +
       '</div>';
   }
@@ -472,7 +563,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        code: prepareSource(code),
+        code: code,
         stdin: stdin || '',
         compiler: JUDGE.compiler,
         options: 'warning',
@@ -508,12 +599,12 @@
   }
 
   function judgeRun(uid) {
-    var code = currentCode(uid);
+    var prep = prepCode(currentCode(uid));
     var stdin = judgeInputValue(uid);
-    var noRead = !readsStdin(code) && normOut(stdin).length > 0;
+    var noRead = !readsStdin(prep.code) && normOut(stdin).length > 0;
     setJudgeBusy(uid, true);
     setJudgeOut(uid, '<div class="jr loading">编译运行中…</div>');
-    callWandbox(code, stdin).then(function (r) {
+    callWandbox(prep.code, stdin).then(function (r) {
       var st = judgeState(r);
       if (st.k === 'ce') {
         setJudgeOut(uid, '<div class="jr ce"><div class="jr-head">编译未通过</div><pre>' +
@@ -521,8 +612,10 @@
         return;
       }
       setJudgeOut(uid, '<div class="jr">' +
-        '<div class="jr-head">' + st.t + (r.program_error ? ' · stderr：' + esc(String(r.program_error).slice(0, 300)) : '') + '</div>' +
-        (noRead ? '<div class="jr-tip">模板里的 main 没有读入数据（参数是写死的），标准输入不会生效。要让程序读取输入，请把 main 改成用 scanf 读入。</div>' : '') +
+        '<div class="jr-head">' + st.t +
+        (prep.count ? ' · 已自动把 ' + prep.count + ' 处写死参数改成读入' : '') +
+        (r.program_error ? ' · stderr：' + esc(String(r.program_error).slice(0, 300)) : '') + '</div>' +
+        (noRead ? '<div class="jr-tip">没有检测到可以替换的写死参数，标准输入不会生效。可勾选上方选项，或自己把 main 改成用 scanf 读入。</div>' : '') +
         '<div class="jr-grid"><div><span>输出</span><pre>' +
         esc(r.program_output ? r.program_output : '（无输出）') + '</pre></div></div>' +
         '</div>');
@@ -536,11 +629,13 @@
   function judgeAll(uid) {
     var q = runtimeQ[uid];
     if (!q || !q.tests || !q.tests.length) return;
-    var code = currentCode(uid);
-    var useInput = readsStdin(code);
+    var prep = prepCode(currentCode(uid));
+    var useInput = readsStdin(prep.code);
     var list = useInput ? q.tests : q.tests.slice(0, 1);
-    var tip = useInput ? '' :
-      '<div class="jr-tip">模板的 main 把参数写死了，只评测测试点 1。若要按输入评测全部测试点，请自行把 main 改成用 scanf 读取数据。</div>';
+    var tip = prep.count
+      ? '<div class="jr-tip">已自动把 ' + prep.count + ' 处写死参数改成从输入读入，按测试点逐个评测。</div>'
+      : (useInput ? '' :
+        '<div class="jr-tip">没能自动替换写死的参数，只评测测试点 1。可勾选「自动替换写死的参数」，或自己把 main 改成用 scanf 读取数据。</div>');
     var rows = [];
     var pass = 0;
     var total = list.length;
@@ -550,7 +645,7 @@
     list.forEach(function (t, i) {
       chain = chain.then(function () {
         setJudgeOut(uid, '<div class="jr loading">正在评测测试点 ' + (i + 1) + ' / ' + total + ' …</div>');
-        return callWandbox(code, t.input || '').then(function (r) {
+        return callWandbox(prep.code, t.input || '').then(function (r) {
           var st = judgeState(r);
           var ok = st.k === 'ok' && normOut(r.program_output) === normOut(t.output);
           if (ok) pass++;
@@ -915,6 +1010,14 @@
       S.papers[no] = st;
     }
     save();
+  });
+
+  /* 自动替换开关 */
+  document.addEventListener('change', function (e) {
+    var cb = e.target.closest ? e.target.closest('input[data-act="judge-auto"]') : null;
+    if (!cb) return;
+    AUTO.param = cb.checked;
+    try { localStorage.setItem('xtiku_auto_param', cb.checked ? '1' : '0'); } catch (err) {}
   });
 
   /* 编辑器行号跟随滚动 */
