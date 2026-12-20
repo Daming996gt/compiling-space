@@ -465,7 +465,10 @@
     });
 
     if (n) {
-      newBody = '\n    ' + decls.join(' ') + ' scanf("' + fmts.join(' ') + '", ' + refs.join(', ') + ');\n' + newBody;
+      var chk = 'if (scanf("' + fmts.join(' ') + '", ' + refs.join(', ') + ') != ' + fmts.length +
+        ') { fprintf(stderr, "输入数据不足或格式不对：本题需要 ' + fmts.length +
+        ' 个数据，请用空格分隔（例如 0.5 8）"); return; }';
+      newBody = '\n    ' + decls.join(' ') + ' ' + chk + '\n' + newBody;
     }
 
     /* 规则 B：把「作为自定义函数实参的变量」的常量初始化也改成读入，
@@ -486,7 +489,8 @@
           if (!used[name] || /^_p\d+$/.test(name)) return all;
           var isF = type === 'double' || type === 'float' || val.indexOf('.') >= 0;
           n++;
-          return type + ' ' + name + ' = 0; scanf("' + (isF ? '%lf' : '%d') + '", &' + name + ');';
+          return type + ' ' + name + ' = 0; if (scanf("' + (isF ? '%lf' : '%d') + '", &' + name +
+            ') != 1) { fprintf(stderr, "输入数据不足或格式不对：请用空格分隔数据"); return; }';
         }
       );
     }
@@ -500,6 +504,14 @@
     if (!AUTO.param) return { code: c, count: 0 };
     var r = autoParamReplace(c);
     return { code: r.code, count: r.count };
+  }
+
+  /* 把中文逗号、顿号、全角数字等常见手误转成半角，避免 scanf 读不到 */
+  function normStdin(s) {
+    return String(s || '')
+      .replace(/[，、；;]/g, ' ')
+      .replace(/[．。]/g, '.')
+      .replace(/[０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 65248); });
   }
 
   function normOut(s) {
@@ -525,7 +537,7 @@
       '</div>' +
       '<div class="judge-in"><label>标准输入</label>' +
         '<textarea data-act="judge-input" data-uid="' + q.uid + '" rows="2" spellcheck="false"' +
-        ' placeholder="程序不需要输入时留空">' + esc(first) + '</textarea>' +
+        ' placeholder="多个数据用空格分隔，例如 0.5 8">' + esc(first) + '</textarea>' +
       '</div>' +
       '<label class="judge-auto"><input type="checkbox" data-act="judge-auto"' +
         (AUTO.param ? ' checked' : '') + '><span>自动替换程序里写死的参数（改成从上面的输入读入）</span></label>' +
@@ -600,7 +612,7 @@
 
   function judgeRun(uid) {
     var prep = prepCode(currentCode(uid));
-    var stdin = judgeInputValue(uid);
+    var stdin = normStdin(judgeInputValue(uid));
     var noRead = !readsStdin(prep.code) && normOut(stdin).length > 0;
     setJudgeBusy(uid, true);
     setJudgeOut(uid, '<div class="jr loading">编译运行中…</div>');
@@ -645,12 +657,13 @@
     list.forEach(function (t, i) {
       chain = chain.then(function () {
         setJudgeOut(uid, '<div class="jr loading">正在评测测试点 ' + (i + 1) + ' / ' + total + ' …</div>');
-        return callWandbox(prep.code, t.input || '').then(function (r) {
+        return callWandbox(prep.code, normStdin(t.input || '')).then(function (r) {
           var st = judgeState(r);
           var ok = st.k === 'ok' && normOut(r.program_output) === normOut(t.output);
           if (ok) pass++;
           rows.push('<div class="jr ' + (ok ? 'ok' : (st.k === 'ce' ? 'ce' : 'wa')) + '">' +
             '<div class="jr-head">测试点 ' + (i + 1) + ' · ' + (ok ? '通过' : st.t) + '</div>' +
+            (r.program_error ? '<div class="jr-tip">' + esc(String(r.program_error).slice(0, 300)) + '</div>' : '') +
             (st.k === 'ce'
               ? '<pre>' + esc(r.compiler_error) + '</pre>'
               : '<div class="jr-grid">' +
