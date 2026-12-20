@@ -495,14 +495,49 @@
       );
     }
 
+    var c3 = arrayInitReplace(newBody);
+    newBody = c3.body;
+    n += c3.count;
+
     if (!n) return { code: code, count: 0 };
     return { code: code.slice(0, open + 1) + newBody + code.slice(close), count: n };
+  }
+
+  /* 规则 C：数组初始化改成循环读入（题里常见的 int a[6][3] = {{...}} 写法） */
+  function arrayInitReplace(body) {
+    var count = 0;
+
+    body = body.replace(
+      /\b(int|double|float|char)\s+(\w+)\s*\[\s*(\d+)\s*\]\s*\[\s*(\d+)\s*\]\s*=\s*\{[\s\S]*?\}\s*;/g,
+      function (all, type, name, r, c) {
+        count++;
+        var fmt = (type === 'double' || type === 'float') ? '%lf' : '%d';
+        return type + ' ' + name + '[' + r + '][' + c + '];\n    { int _ai, _aj;' +
+          ' for(_ai=0;_ai<' + r + ';_ai++) for(_aj=0;_aj<' + c + ';_aj++)' +
+          ' if(scanf("' + fmt + '", &' + name + '[_ai][_aj]) != 1)' +
+          ' { fprintf(stderr, "输入数据不足：需要 ' + (r * c) + ' 个数"); return; } }';
+      });
+
+    body = body.replace(
+      /\b(int|double|float|char)\s+(\w+)\s*\[\s*(\d+)\s*\]\s*=\s*\{[^{}]*\}\s*;/g,
+      function (all, type, name, n2) {
+        count++;
+        var fmt = (type === 'double' || type === 'float') ? '%lf' : '%d';
+        return type + ' ' + name + '[' + n2 + '];\n    { int _ai;' +
+          ' for(_ai=0;_ai<' + n2 + ';_ai++)' +
+          ' if(scanf("' + fmt + '", &' + name + '[_ai]) != 1)' +
+          ' { fprintf(stderr, "输入数据不足：需要 ' + n2 + ' 个数"); return; } }';
+      });
+
+    return { body: body, count: count };
   }
 
   function prepCode(code) {
     var c = prepareSource(code);
     if (!AUTO.param) return { code: c, count: 0 };
     var r = autoParamReplace(c);
+    /* 注入的读入检查用到 fprintf(stderr)，模板若没带 stdio.h 就自动补上 */
+    if (r.count && !/#include\s*<stdio\.h>/.test(r.code)) r.code = '#include <stdio.h>\n' + r.code;
     return { code: r.code, count: r.count };
   }
 
@@ -591,6 +626,7 @@
   function judgeState(r) {
     /* wandbox 会把 warning 也放进 compiler_error，只有真 error 才算编译失败 */
     var err = String(r.compiler_error || '');
+    if (/Resource temporarily unavailable|OCI runtime error/i.test(err)) return { k: 'svc', t: '评测服务繁忙' };
     if (/error:/i.test(err) || /undefined reference to/i.test(err)) return { k: 'ce', t: '编译错误' };
     if (r.program_error) return { k: 're', t: '运行错误' };
     if (String(r.status) !== '0') return { k: 're', t: '运行错误' };
@@ -618,6 +654,11 @@
     setJudgeOut(uid, '<div class="jr loading">编译运行中…</div>');
     callWandbox(prep.code, stdin).then(function (r) {
       var st = judgeState(r);
+      if (st.k === 'svc') {
+        setJudgeOut(uid, '<div class="jr wa"><div class="jr-head">评测服务繁忙</div>' +
+          '<p>wandbox 此刻排队满了，等十几秒再点一次即可，代码本身没问题。</p></div>');
+        return;
+      }
       if (st.k === 'ce') {
         setJudgeOut(uid, '<div class="jr ce"><div class="jr-head">编译未通过</div><pre>' +
           esc(r.compiler_error) + '</pre></div>');
