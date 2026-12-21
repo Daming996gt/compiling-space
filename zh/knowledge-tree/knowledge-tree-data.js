@@ -1495,6 +1495,36 @@ window.KNOWLEDGE_TREE = {
               "children": []
             }
           ]
+        },
+        {
+          "id": "KT-102",
+          "title": "HTML 与 CSS",
+          "tags": [
+            "子领域"
+          ],
+          "definition": "「HTML 与 CSS」相关知识点。",
+          "attrs": [],
+          "context": "自动创建的分类节点。",
+          "links": [],
+          "status": "已验证",
+          "updated": "2026-12-21",
+          "children": [
+            {
+              "id": "KT-103",
+              "title": "file:///d%3A/Users/Desktop/%E6%9…",
+              "tags": [
+                "HTML 与 CSS",
+                "Trae"
+              ],
+              "definition": "file:///d%3A/Users/Desktop/%E6%96%B0%E5%BB%BA%E6%96%87%E4%BB%B6%E5%A4%B9/%E6%94%B9%E9%94%99%E9%A2%98%E5%AF%B9%E7%85%A7/index.html",
+              "attrs": [],
+              "context": "来源 Trae · 2026-12-21｜原始提问：file:///d%3A/Users/Desktop/%E6%96%B0%E5%BB%BA%E6%96%87%E4%BB",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-21",
+              "children": []
+            }
+          ]
         }
       ]
     }
