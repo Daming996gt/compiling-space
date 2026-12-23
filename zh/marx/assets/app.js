@@ -204,6 +204,7 @@
     var h = location.hash.replace(/^#\/?/, '') || 'home';
     var parts = h.split('/');
     var route = parts[0] || 'home';
+    if (route !== 'recite') state.reciteViewing = false;
     paintNav(route === 'exam' && parts[1] === 'wrong' ? 'wrong' : route);
 
     if (route === 'practice') renderPractice();
@@ -384,7 +385,7 @@
   function masteredMap() { return load(KEY.mastered, {}); }
   function masteredCount() { return Object.keys(masteredMap()).length; }
 
-  /* 背题：自选章节，按所选章节顺序推进 */
+  /* 背题：按所选章节顺序推进 */
   function startRecite(chs, type, order) {
     var ids = [];
     CH.forEach(function (c) {
@@ -401,25 +402,14 @@
       revealed: true, done: false, startedAt: Date.now()
     };
     save(KEY.recite, state.recite);
+    state.reciteViewing = true;
     go('#/recite');
   }
 
   function reciteScopeText(r) {
+    if (r.chs && r.chs.length === 1) return shortCh(r.chs[0]);
     if (r.chs && r.chs.length && r.chs.length < CH.length) return '自选 ' + r.chs.length + ' 章';
     return '自动章节';
-  }
-
-  function updateRecCount() {
-    var n = document.querySelectorAll('#rec-chips .chip.on').length;
-    var el = document.getElementById('rec-ch-n');
-    if (el) el.textContent = n;
-  }
-
-  function setRecChips(on) {
-    Array.prototype.forEach.call(document.querySelectorAll('#rec-chips .chip'), function (c) {
-      c.classList.toggle('on', on);
-    });
-    updateRecCount();
   }
 
   function renderRecite() {
@@ -427,60 +417,45 @@
     if (state.recite && (!state.recite.qids || !QMAP[state.recite.qids[0]])) {
       del(KEY.recite); state.recite = null;
     }
-    if (state.recite && state.recite.done) { renderReciteDone(); return; }
-    if (state.recite) renderReciteCard();
-    else renderReciteConfig();
+    if (!state.recite || !state.reciteViewing) { renderReciteConfig(); return; }
+    if (state.recite.done) { renderReciteDone(); return; }
+    renderReciteCard();
   }
 
   function renderReciteConfig() {
     var last = load(KEY.recite, null);
     var mst = masteredMap();
-    var chips = CH.map(function (c, i) {
-      return '<button type="button" class="chip on" data-act="rec-ch" data-id="' + c.id + '">' +
-        (i === 0 ? '导论' : '第' + '一二三四五六七'[i - 1] + '章') + '</button>';
-    }).join('');
-    var chRows = CH.map(function (c, i) {
+    var doneAll = QS.filter(function (q) { return mst[q.id]; }).length;
+    var rows = CH.map(function (c, i) {
       var qs = QS.filter(function (q) { return q.ch === c.id; });
       var done = qs.filter(function (q) { return mst[q.id]; }).length;
-      return '<div class="chap-row" style="cursor:default">' +
+      var pct = Math.round(done / qs.length * 100);
+      return '<button type="button" class="chap-row" data-act="start-chapter" data-id="' + c.id + '">' +
         '<div class="idx">' + (i === 0 ? '导' : i) + '</div>' +
         '<div><div class="nm">' + esc(c.name) + '</div>' +
         '<div class="sub">单选 ' + c.single + ' · 多选 ' + c.multi + '　已背 ' + done + '/' + qs.length + '</div></div>' +
-        '<div class="go"><div class="bar"><i style="width:' + Math.round(done / qs.length * 100) + '%"></i></div></div>' +
-        '</div>';
+        '<div class="go"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + (done ? '继续 →' : '开始 →') + '</span></div>' +
+        '</button>';
     }).join('');
 
     view.innerHTML =
       '<div class="page-head"><div><h1>背题模式</h1>' +
-      '<p>自己勾选要背的章节（可单选也可多选），按题号顺序逐题过；需要整本顺序刷时切到「全部章节」。</p></div></div>' +
-      (last && !last.done && last.qids && QMAP[last.qids[0]]
+      '<p>点下面的章节直接开背；已标记已背 ' + doneAll + ' / ' + QS.length + ' 题。</p></div></div>' +
+      (last && last.qids && QMAP[last.qids[0]]
         ? '<div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
-          '<div><div class="nm" style="font-weight:600">上次背到第 ' + (last.idx + 1) + ' / ' + last.qids.length + ' 题</div>' +
+          '<div><div class="nm" style="font-weight:600">' + (last.done ? '上一轮已背完' : '上次背到第 ' + (last.idx + 1) + ' / ' + last.qids.length + ' 题') + '</div>' +
           '<div class="hint">' + esc(reciteScopeText(last)) + ' · 当前 ' + esc(shortCh(QMAP[last.qids[last.idx]].ch)) + ' · ' +
           (last.type === 'all' ? '单选+多选' : last.type === 'single' ? '单选' : '多选') + '</div></div>' +
           '<span class="spacer" style="flex:1"></span>' +
           '<button class="btn primary" data-act="resume-recite">继续背题</button></div>' : '') +
-      '<div class="card">' +
-        '<div class="grid c2">' +
-          '<div class="field"><label>章节范围</label><select id="r-mode">' +
-            '<option value="manual" selected>自选章节</option>' +
-            '<option value="auto">全部章节（按顺序自动推进）</option></select></div>' +
-          '<div class="field"><label>题型</label><select id="r-type"><option value="all">单选 + 多选</option><option value="single">仅单选</option><option value="multi">仅多选</option></select></div>' +
-          '<div class="field"><label>章内顺序</label><select id="r-order"><option value="seq">按题号顺序</option><option value="rand">章内随机</option></select></div>' +
-        '</div>' +
-        '<div class="field" id="rec-chips-wrap" style="margin-top:16px">' +
-          '<label>自选章节（可多选）</label>' +
-          '<div class="chips" id="rec-chips">' + chips + '</div>' +
-          '<div class="hint" style="margin-top:8px">已选 <b id="rec-ch-n">8</b> 章　' +
-          '<button class="btn sm ghost" data-act="rec-all" type="button">全选</button> ' +
-          '<button class="btn sm ghost" data-act="rec-none" type="button">清空</button></div>' +
-        '</div>' +
-        '<div class="qfoot"><span class="hint">快捷键：← → 翻题 · 空格 显示/隐藏答案 · M 标记已背</span><span class="spacer"></span>' +
-        '<button class="btn primary" data-act="start-recite">开始背题</button></div>' +
+      '<div class="card" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">' +
+        '<div class="field"><label>题型</label><select id="r-type"><option value="all">单选 + 多选</option><option value="single">仅单选</option><option value="multi">仅多选</option></select></div>' +
+        '<div class="field"><label>章内顺序</label><select id="r-order"><option value="seq">按题号顺序</option><option value="rand">章内随机</option></select></div>' +
+        '<span class="spacer" style="flex:1"></span>' +
+        '<button class="btn" data-act="start-all-chapters">全部章节顺序背（' + QS.length + '）</button>' +
       '</div>' +
-      '<div class="page-head" style="margin:24px 0 12px"><div><h1 style="font-size:17px">章节掌握情况</h1>' +
-      '<p>已标记已背 <b style="color:var(--ok)">' + Object.keys(mst).length + '</b> / ' + QS.length + ' 题。</p></div></div>' +
-      '<div class="chap-list">' + chRows + '</div>';
+      '<div class="chap-list">' + rows + '</div>' +
+      '<div class="hint" style="margin-top:14px">快捷键：← → 翻题 · 空格 显示/隐藏答案 · M 标记已背</div>';
   }
 
   function renderReciteCard() {
@@ -872,25 +847,25 @@
     if (act === 'chap') { state.prac = null; del(KEY.prac); startPractice(t.getAttribute('data-id'), 'all'); return; }
 
     /* --- 背题 --- */
-    if (act === 'start-recite') {
-      var modeEl = document.getElementById('r-mode');
-      var picked = (!modeEl || modeEl.value === 'auto')
-        ? CH.map(function (c) { return c.id; })
-        : Array.prototype.map.call(
-            document.querySelectorAll('#rec-chips .chip.on'),
-            function (c) { return c.getAttribute('data-id'); }
-          );
-      if (!picked.length) { toast('请至少选择一个章节'); return; }
-      startRecite(picked,
+    if (act === 'start-chapter') {
+      startRecite([t.getAttribute('data-id')],
         document.getElementById('r-type').value,
         document.getElementById('r-order').value);
       return;
     }
-    if (act === 'rec-ch') { t.classList.toggle('on'); updateRecCount(); return; }
-    if (act === 'rec-all') { setRecChips(true); return; }
-    if (act === 'rec-none') { setRecChips(false); return; }
-    if (act === 'resume-recite') { state.recite = load(KEY.recite, null); renderRecite(); return; }
-    if (act === 'exit-recite') { go('#/home'); return; }
+    if (act === 'start-all-chapters') {
+      startRecite(CH.map(function (c) { return c.id; }),
+        document.getElementById('r-type').value,
+        document.getElementById('r-order').value);
+      return;
+    }
+    if (act === 'resume-recite') {
+      state.recite = load(KEY.recite, null);
+      state.reciteViewing = true;
+      renderRecite();
+      return;
+    }
+    if (act === 'exit-recite') { state.reciteViewing = false; go('#/recite'); return; }
     if (act === 'recite-toggle') {
       state.recite.revealed = !state.recite.revealed;
       save(KEY.recite, state.recite);
@@ -1036,13 +1011,6 @@
         } }
       ]);
       return;
-    }
-  });
-
-  view.addEventListener('change', function (ev) {
-    if (ev.target && ev.target.id === 'r-mode') {
-      var wrap = document.getElementById('rec-chips-wrap');
-      if (wrap) wrap.style.display = ev.target.value === 'manual' ? '' : 'none';
     }
   });
 
