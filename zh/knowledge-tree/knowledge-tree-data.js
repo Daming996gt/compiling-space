@@ -1450,6 +1450,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-19",
           "children": []
+        },
+        {
+          "id": "KT-104",
+          "title": "使用react bits /aceternity ui/moti…",
+          "tags": [
+            "待分类",
+            "Trae"
+          ],
+          "definition": "使用react bits /aceternity ui/motion primitives/cul",
+          "attrs": [],
+          "context": "来源 Trae · 2026-12-24｜原始提问：使用react bits /aceternity ui/motion primitives/cul",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-24",
+          "children": []
         }
       ]
     },
