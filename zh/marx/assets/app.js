@@ -452,7 +452,7 @@
 
     view.innerHTML =
       '<div class="page-head"><div><h1>背题模式</h1>' +
-      '<p>可自动按章节顺序推进，也可自己勾选要背的章节。</p></div></div>' +
+      '<p>自己勾选要背的章节（可单选也可多选），按题号顺序逐题过；需要整本顺序刷时切到「全部章节」。</p></div></div>' +
       (last && !last.done && last.qids && QMAP[last.qids[0]]
         ? '<div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
           '<div><div class="nm" style="font-weight:600">上次背到第 ' + (last.idx + 1) + ' / ' + last.qids.length + ' 题</div>' +
@@ -462,13 +462,13 @@
           '<button class="btn primary" data-act="resume-recite">继续背题</button></div>' : '') +
       '<div class="card">' +
         '<div class="grid c2">' +
-          '<div class="field"><label>章节选择</label><select id="r-mode">' +
-            '<option value="auto" selected>自动（导论 → 第七章顺序推进）</option>' +
-            '<option value="manual">自选章节</option></select></div>' +
+          '<div class="field"><label>章节范围</label><select id="r-mode">' +
+            '<option value="manual" selected>自选章节</option>' +
+            '<option value="auto">全部章节（按顺序自动推进）</option></select></div>' +
           '<div class="field"><label>题型</label><select id="r-type"><option value="all">单选 + 多选</option><option value="single">仅单选</option><option value="multi">仅多选</option></select></div>' +
           '<div class="field"><label>章内顺序</label><select id="r-order"><option value="seq">按题号顺序</option><option value="rand">章内随机</option></select></div>' +
         '</div>' +
-        '<div class="field" id="rec-chips-wrap" style="display:none;margin-top:16px">' +
+        '<div class="field" id="rec-chips-wrap" style="margin-top:16px">' +
           '<label>自选章节（可多选）</label>' +
           '<div class="chips" id="rec-chips">' + chips + '</div>' +
           '<div class="hint" style="margin-top:8px">已选 <b id="rec-ch-n">8</b> 章　' +
