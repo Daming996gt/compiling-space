@@ -221,6 +221,7 @@
     var parts = h.split('/');
     var route = parts[0] || 'home';
     if (route !== 'recite') state.reciteViewing = false;
+    if (route !== 'practice') state.pracViewing = false;
     paintNav(route === 'exam' && parts[1] === 'wrong' ? 'wrong' : route);
 
     if (route === 'practice') renderPractice();
@@ -290,13 +291,14 @@
       ans: {}, idx: 0, done: false, startedAt: Date.now()
     };
     save(KEY.prac, state.prac);
+    state.pracViewing = true;
     go('#/practice');
   }
 
   function renderPractice() {
     if (!state.prac) state.prac = load(KEY.prac, null);
     if (state.prac && !QMAP[state.prac.qids[0]]) { del(KEY.prac); state.prac = null; }
-    if (state.prac) renderPracticeQuiz();
+    if (state.prac && state.pracViewing) renderPracticeQuiz();
     else renderPracticeConfig();
   }
 
@@ -304,8 +306,16 @@
     var chOpts = CH.map(function (c) {
       return '<option value="' + c.id + '">' + esc(c.name) + '（' + (c.single + c.multi) + '）</option>';
     }).join('');
+    var last = state.prac;
     view.innerHTML =
       '<div class="page-head"><div><h1>章节练习</h1><p>选择范围与题型，逐题作答、即时判分；正确即从错题本移除。</p></div></div>' +
+      (last && !last.done
+        ? '<div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
+          '<div><div class="nm" style="font-weight:600">上次练到第 ' + (last.idx + 1) + ' / ' + last.qids.length + ' 题</div>' +
+          '<div class="hint">' + esc(scopeName(last.ch)) + ' · ' +
+          (last.type === 'all' ? '单选+多选' : last.type === 'single' ? '单选' : '多选') + '</div></div>' +
+          '<span class="spacer" style="flex:1"></span>' +
+          '<button class="btn primary" data-act="resume-practice">继续练习</button></div>' : '') +
       '<div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
         '<div><div class="nm" style="font-weight:600">前五章汇总练习</div>' +
         '<div class="hint">导论 + 第一 ~ 第五章 · ' + scopeCount(SCOPE_PRE5) + ' 题 · 按题号顺序，适合考前集中过一遍</div></div>' +
@@ -921,11 +931,14 @@
       }
       return;
     }
+    if (act === 'resume-practice') {
+      state.pracViewing = true;
+      renderPractice();
+      return;
+    }
     if (act === 'exit-practice') {
-      modal('退出练习', '当前练习进度会保留，下次进入可继续。', [
-        { text: '继续答题' },
-        { text: '退出', primary: true, onClick: function () { go('#/home'); } }
-      ]);
+      state.pracViewing = false;
+      go('#/practice');
       return;
     }
     if (act === 'practice-again') {
