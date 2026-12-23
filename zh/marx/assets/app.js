@@ -264,12 +264,17 @@
     }).join('');
 
     view.innerHTML =
-      '<div class="page-head"><div><h1>总览</h1>' +
-      '<p>' + esc(BANK.meta.title) + '　共 ' + BANK.meta.total + ' 题（单选 ' + BANK.meta.single + ' · 多选 ' + BANK.meta.multi + '）</p></div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="goto-exam">开始模拟考试</button>' +
-      '<button class="btn" data-act="goto-practice">章节练习</button>' +
-      '<button class="btn" data-act="goto-recite">背题模式</button></div></div>' +
-      '<div class="grid c4">' +
+      '<section class="hero-card">' +
+        '<div class="eyebrow"><span class="dot"></span>选择题题库 · 共 ' + BANK.meta.total + ' 题 · 单选 ' + BANK.meta.single + ' · 多选 ' + BANK.meta.multi + '</div>' +
+        '<h1 class="hero-title">马克思主义基本原理<br><span>试题训练</span></h1>' +
+        '<p class="hero-sub">章节练习、背题模式、模拟考试与错题闭环，全部数据保存在本机浏览器。</p>' +
+        '<div class="hero-actions">' +
+          '<button class="btn primary" data-act="goto-exam">开始模拟考试</button>' +
+          '<button class="btn" data-act="goto-practice">章节练习</button>' +
+          '<button class="btn" data-act="goto-recite">背题模式</button>' +
+        '</div>' +
+      '</section>' +
+      '<div class="grid c4" style="margin-top:16px">' +
         '<div class="stat"><div class="k">已练题目</div><div class="v">' + answered + '<small>/ ' + QS.length + '</small></div></div>' +
         '<div class="stat"><div class="k">累计正确率</div><div class="v">' + (att ? acc + '<small>%</small>' : '—') + '</div></div>' +
         '<div class="stat"><div class="k">错题本</div><div class="v">' + wrongCount() + '<small>题</small></div></div>' +
@@ -1208,6 +1213,17 @@
   });
 
   window.addEventListener('hashchange', render);
+
+  /* 卡片跟随指针的柔光（仅精确指针设备） */
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener('pointermove', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('.card, .stat, .chap-row, .interest-card') : null;
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+  }
 
   initTheme();
   paintNavCounts();
