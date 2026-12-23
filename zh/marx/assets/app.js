@@ -193,6 +193,22 @@
     return n.indexOf(' ') > -1 ? n.split(' ')[0] : n;
   }
 
+  /* 前五章汇总：导论 + 第一 ~ 第五章 */
+  var SCOPE_PRE5 = ['ch0', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5'];
+  function inScope(chId, q) {
+    if (chId === 'all') return true;
+    if (chId === 'pre5') return SCOPE_PRE5.indexOf(q.ch) > -1;
+    return q.ch === chId;
+  }
+  function scopeName(chId) {
+    if (chId === 'all') return '全部章节';
+    if (chId === 'pre5') return '前五章汇总';
+    return chName(chId);
+  }
+  function scopeCount(chIds) {
+    return QS.filter(function (q) { return chIds.indexOf(q.ch) > -1; }).length;
+  }
+
   /* ---------------- 路由 ---------------- */
   function go(hash) {
     if (location.hash === hash) render();
@@ -266,7 +282,7 @@
   /* ---------------- 章节练习 ---------------- */
   function startPractice(chId, type) {
     var pool = QS.filter(function (q) {
-      return (chId === 'all' || q.ch === chId) && (type === 'all' || q.type === type);
+      return inScope(chId, q) && (type === 'all' || q.type === type);
     });
     if (!pool.length) { toast('该范围没有题目'); return; }
     state.prac = {
@@ -290,9 +306,16 @@
     }).join('');
     view.innerHTML =
       '<div class="page-head"><div><h1>章节练习</h1><p>选择范围与题型，逐题作答、即时判分；正确即从错题本移除。</p></div></div>' +
+      '<div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
+        '<div><div class="nm" style="font-weight:600">前五章汇总练习</div>' +
+        '<div class="hint">导论 + 第一 ~ 第五章 · ' + scopeCount(SCOPE_PRE5) + ' 题 · 按题号顺序，适合考前集中过一遍</div></div>' +
+        '<span class="spacer" style="flex:1"></span>' +
+        '<button class="btn primary" data-act="start-pre5">开始前五章练习</button>' +
+      '</div>' +
       '<div class="card">' +
         '<div class="grid c3">' +
-          '<div class="field"><label>章节范围</label><select id="p-ch"><option value="all">全部章节（' + BANK.meta.total + '）</option>' + chOpts + '</select></div>' +
+          '<div class="field"><label>章节范围</label><select id="p-ch"><option value="all">全部章节（' + BANK.meta.total + '）</option>' +
+            '<option value="pre5">前五章汇总（' + scopeCount(SCOPE_PRE5) + '）</option>' + chOpts + '</select></div>' +
           '<div class="field"><label>题型</label><select id="p-type"><option value="all">单选 + 多选</option><option value="single">仅单选</option><option value="multi">仅多选</option></select></div>' +
           '<div class="field"><label>出题顺序</label><select id="p-order"><option value="seq">按题号顺序</option><option value="rand">随机打乱</option></select></div>' +
         '</div>' +
@@ -328,7 +351,7 @@
     view.innerHTML =
       '<div class="quiz-bar">' +
         '<button class="btn sm ghost" data-act="exit-practice">← 退出</button>' +
-        '<span class="mono">' + esc(p.ch === 'all' ? '全部章节' : shortCh(p.ch)) +
+        '<span class="mono">' + esc(scopeName(p.ch)) +
         ' · ' + (p.type === 'all' ? '单选+多选' : p.type === 'single' ? '单选' : '多选') + '</span>' +
         '<span class="spacer"></span>' +
         '<span class="mono">第 ' + (p.idx + 1) + ' / ' + p.qids.length + ' 题</span>' +
@@ -359,7 +382,7 @@
     var used = Math.round((Date.now() - p.startedAt) / 1000);
     view.innerHTML =
       '<div class="page-head"><div><h1>练习完成</h1><p>' +
-      esc(p.ch === 'all' ? '全部章节' : chName(p.ch)) + ' · ' + p.qids.length + ' 题</p></div></div>' +
+      esc(scopeName(p.ch)) + ' · ' + p.qids.length + ' 题</p></div></div>' +
       '<div class="card"><div class="score-big"><b>' + acc + '<span style="font-size:20px">%</span></b>' +
         '<span>正确率　答对 ' + right + ' / 已答 ' + n + '　用时 ' + Math.floor(used / 60) + ' 分 ' + (used % 60) + ' 秒</span></div>' +
         '<div class="qfoot"><span class="spacer"></span>' +
@@ -881,6 +904,11 @@
     }
 
     /* --- 练习 --- */
+    if (act === 'start-pre5') {
+      state.prac = null; del(KEY.prac);
+      startPractice('pre5', 'all');
+      return;
+    }
     if (act === 'start-practice') {
       var ch = document.getElementById('p-ch').value;
       var type = document.getElementById('p-type').value;
