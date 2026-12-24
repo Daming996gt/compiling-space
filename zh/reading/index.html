@@ -164,6 +164,14 @@
       color: var(--green); background: #f7faf4; font-size: 11px; font-weight: 700;
     }
     .translate-toggle:hover, .translate-toggle.active { border-color: #b7d3ad; background: var(--lime-soft); }
+    .mark-toggle {
+      min-height: 32px; padding: 6px 11px; border: 1px solid #e3d5b5; border-radius: 9px;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      color: #8a681f; background: #fffaf0; font-size: 11px; font-weight: 700;
+    }
+    .mark-toggle svg, .cloze-mark svg { width: 15px; height: 15px; }
+    .mark-toggle.active { border-color: #d3a33c; color: #684b0c; background: #fff0c2; }
+    .question-dot.marked:not(.active) { border-color: #d3a33c; box-shadow: inset 0 -3px #f1c55f; }
     .translate-icon {
       width: 19px; height: 19px; display: grid; place-items: center; border-radius: 5px;
       color: #fff; background: var(--green); font-size: 10px;
@@ -229,6 +237,47 @@
     .btn-lime { color: var(--green-dark); border-color: var(--lime); background: var(--lime); }
     .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
 
+    .cloze-view { padding: 30px 40px 32px; }
+    .cloze-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .cloze-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .cloze-header .translate-toggle { flex: 0 0 auto; }
+    .cloze-passage { color: #27372f; font-size: 15px; line-height: 2.15; }
+    .cloze-passage .cloze-translation-text { margin: -8px 0 22px; padding: 12px 15px; border-left: 3px solid #9fc18e; border-radius: 0 10px 10px 0; color: #42564b; background: #f4f7f1; font-size: 13px; line-height: 1.9; }
+    .cloze-passage p { margin: 0 0 18px; }
+    .cloze-blank {
+      width: 64px; min-height: 33px; margin: 0 5px; padding: 4px 7px; vertical-align: middle;
+      border: 1px solid #aebcaf; border-radius: 8px; color: var(--green-dark); background: #fff;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .cloze-blank.correct { border-color: #70a67c; color: #285d3b; background: #eef7e9; }
+    .cloze-blank.wrong { border-color: #d79388; color: #8e3e36; background: var(--red-soft); }
+    .cloze-blank:disabled { cursor: default; opacity: 1; }
+    .cloze-input { display: inline-flex; align-items: center; gap: 3px; margin: 0 3px; vertical-align: middle; }
+    .cloze-input .cloze-blank { margin: 0; }
+    .cloze-mark {
+      width: 25px; height: 33px; padding: 4px; display: inline-grid; place-items: center;
+      border: 1px solid #e3d5b5; border-radius: 7px; cursor: pointer; color: #a17e35; background: #fffaf0;
+    }
+    .cloze-mark.active { border-color: #d3a33c; color: #684b0c; background: #ffe69b; }
+    .word-bank {
+      margin-top: 26px; padding: 20px; border: 1px dashed #c9b85f; border-radius: 15px;
+      background: #fff7c7;
+    }
+    .word-bank-title { margin-bottom: 14px; color: #76621e; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; }
+    .word-bank-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; }
+    .word-option { display: flex; gap: 8px; align-items: baseline; color: #4c4327; font-size: 13px; line-height: 1.5; transition: opacity .15s; }
+    .word-option b { min-width: 17px; color: #77631d; }
+    .word-option.used { opacity: .42; text-decoration: line-through; }
+    .word-translation { display: block; margin-top: 2px; color: #746a43; font-size: 11px; }
+    .cloze-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 24px; }
+    .cloze-status { color: var(--muted); font-size: 12px; }
+    .cloze-result { margin-top: 22px; }
+    .cloze-review { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .cloze-review-item { padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 11px; line-height: 1.55; }
+    .cloze-review-item.wrong { border-color: #e2b1a8; background: var(--red-soft); }
+    .cloze-review-item b { display: block; color: var(--green); }
+    .cloze-review-item small { color: var(--muted); }
+
     .empty-state { padding: 70px 30px; text-align: center; color: var(--muted); }
     .toast {
       position: fixed; right: 28px; bottom: 28px; z-index: 60;
@@ -273,6 +322,15 @@
       .question-footer { align-items: stretch; flex-direction: column-reverse; }
       .footer-right { display: grid; grid-template-columns: 1fr 1fr; }
       .question-footer > .btn { width: 100%; }
+      .cloze-view { padding: 24px 18px; }
+      .cloze-header { flex-direction: column; gap: 12px; }
+      .cloze-passage { font-size: 14px; line-height: 2.1; }
+      .cloze-blank { width: 60px; margin: 0 3px; }
+      .word-bank { padding: 16px 13px; }
+      .word-bank-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
+      .word-option { font-size: 12px; }
+      .cloze-review { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cloze-actions { align-items: stretch; flex-direction: column; }
     }
   </style>
 </head>
@@ -296,8 +354,8 @@
         </button>
         <div class="crumb" id="crumb"></div>
         <div class="top-actions">
-          <div class="no-passage">专注答题 · 不显示阅读原文</div>
-          <button class="icon-button" id="resetButton" title="重置本篇阅读" aria-label="重置本篇阅读的5道题">
+          <div class="no-passage">专注答题 · 进度自动保存</div>
+          <button class="icon-button" id="resetButton" title="重置当前练习" aria-label="重置当前练习">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
           </button>
         </div>
@@ -311,7 +369,7 @@
             <p id="passageSubtitle"></p>
           </div>
           <div class="overall">
-            <div class="overall-top"><span>总学习进度</span><strong id="overallText">0 / 80</strong></div>
+            <div class="overall-top"><span>总学习进度</span><strong id="overallText">0 / 160</strong></div>
             <div class="progress-track"><div class="progress-fill" id="overallBar" style="width:0%"></div></div>
           </div>
         </section>
@@ -1915,20 +1973,52 @@ window.READING_DATA = [
 ];
   </script>
   <script>
+window.CLOZE_DATA = [
+  {"unit":1,"paragraphs":["High school students are under a considerable amount of strain to make the grade. They must try their best to be able to accomplish their future goals. Their [[1]] are the fuel that they need to be able to find it within themselves to achieve success. [[2]] is hard to define but easy to recognize. A student must strive to see past the ordinary day-to-day of their school assignments towards the possible [[3]] of their future. However difficult and stressful their current lives may be, their [[4]] continue to push them forward. No matter how [[5]] and seemingly conventional the workload is, it is important to remember what it will all yield.","The work of [[6]], which they have been struggling to get through, might not seem to hold any direct [[7]] in their lives. However, once they take the time to look past the archaic (古体的) language and epic scope, they would realize that they do share a little something with its [[8]]. That little seed that is vital for all humanity: a continual [[9]] to progress and succeed in the world around them.","High school leads to college, college leads to a career, and a career sets us up for our future. Each of these steps is a challenge that each of us is faced with along our journey. A student's duty is to keep this in mind as they work to accomplish their dreams. The desire to see past the superficiality of life must be [[10]], and for every high school student, that opening battle is held in the classroom."],"bank":[["A","hard-won"],["B","ambitions"],["C","heroine"],["D","ordinary"],["E","passionate"],["F","adolescent"],["G","yield"],["H","literature"],["I","superficiality"],["J","dull"],["K","significance"],["L","yearning"],["M","aspirations"],["N","triumphs"],["O","conventional"]],"answers":["M","F","N","B","J","H","K","C","L","A"]},
+  {"unit":2,"paragraphs":["Perhaps nothing is ever quite as painful as getting over your first love. This is the boy/girl who taught you what it means to fall in love. You thought the boy/girl was your [[1]] and you'd spend the rest of your lives together. Now that it's over, you're afraid that you won't ever be as happy with someone else. Here are some tips to help you get over it.","Cry, and cry and cry as much as you can because it will help your [[2]]. After this you will feel a lot better. Make sure you call your best friends and have happy conversations afterwards. [[3]] why you broke up, what you hated about him/her, and what you could never agree on. [[4]] the pain and loneliness [[5]]. With time, the pain will heal.","Don't be so [[6]] as to believe that you will never love anyone as much as your first love. Most first loves and [[7]] occur during teen years or early 20s. Look [[8]], and you still have most of your life ahead of you to find the love of your life.","No relationship is ever a mistake if you can get something out of it, such as learning something new about yourself. This might be the opportunity to change yourself for the better. You might also learn that you are a very [[9]] lover, in which case you can take steps to become a(n) [[10]] jealous boyfriend or girlfriend."],"bank":[["A","intensely"],["B","more"],["C","endure"],["D","jealous"],["E","heartaches"],["F","forward"],["G","definite"],["H","options"],["I","soulmate"],["J","reminisce"],["K","less"],["L","bravely"],["M","explore"],["N","innocent"],["O","emotions"]],"answers":["I","O","J","C","L","N","E","F","D","K"]},
+  {"unit":3,"paragraphs":["Science fiction has a history of not only entertaining millions of readers and viewers, it is a genre that has had a great influence on technology. Past works of fiction have worked their magic on generations of readers. The memorable descriptions of new places and worlds fuel the [[1]]. However, it's not just about how interesting these stories may be, they actually help to [[2]] what our world will look like in the future.","[[3]] has been known to change minds and help people to see beyond themselves into worlds and experiences that they would have never had otherwise. By setting these stories in alternate worlds and futures, readers and viewers are given a look not only as a means of [[4]], they are able to look back at themselves. A large part of what science fiction does is to investigate our world by looking at our society through the lens of others. This distance allows for a more thorough examination of our own current society. It allows for a [[5]] look into aspects of our society that we cannot face head-on, permitting of the necessary space needed in the hopes of working towards change.","These works of fiction have been known to be a spark that has helped to inspire inventors to create the technology we use every day. Science fiction is not just a [[6]] from real life, in many cases the [[7]] aspects of these works of fiction end up seeping (渗透) into our lives. The development of [[8]] before many forms of such technologies ever existed is one of the clearest examples of this. [[9]] of future technologies have given birth to a lot of [[10]] machinery. Who knows what technology science fiction will inspire next."],"bank":[["A","effect"],["B","fiction"],["C","descriptions"],["D","especially"],["E","proper"],["F","vacation"],["G","confused"],["H","imagination"],["I","communication"],["J","slot"],["K","adventure"],["L","fraction"],["M","scientific"],["N","predict"],["O","mechanical"]],"answers":["H","N","B","K","E","F","M","I","C","O"]},
+  {"unit":4,"paragraphs":["The [[1]] of the Center for Parenting Education is to educate and support parents to raise their children in emotionally healthy ways so that their children can thrive personally, socially and academically. Our programs, led by [[2]] parenting educators, are lively and interactive and enable participants to share experiences and learn from each other. Parents are given opportunities to practice the skills they learn so that they will come away with information that they understand, remember and can apply in their everyday lives with their children.","[[3]] emphasizing the [[4]] of providing children with a balance of unconditional love as well as the need for setting firm and reasonable limits, we strive to make parents [[5]] the skills necessary for raising responsible children in today's world.","Our shared [[6]] are as follows: We believe there are no perfect parents and no perfect children. Everybody is doing the best they can, given the experiences they have had. We believe that each family is unique and deserves to be highly valued, respected and supported. We believe that it is never too late to make changes and improve relationships. Healthy parenting can be [[7]].","We teach parents skills and information that current research indicates is most [[8]] in creating an environment that produces resilient (适应性强的) children, confident, socially competent. Building upon a family's existing strengths, we help parents to become critical and [[9]] thinkers, [[10]] about their parenting decisions, and advocates for their families."],"bank":[["A","helped"],["B","by"],["C","genuine"],["D","mission"],["E","lesson"],["F","priority"],["G","effective"],["H","creative"],["I","intentional"],["J","learned"],["K","seemingly"],["L","with"],["M","grasp"],["N","beliefs"],["O","importance"]],"answers":["D","C","B","O","M","N","J","G","H","I"]},
+  {"unit":5,"paragraphs":["There are some who don't need an excuse to [[1]] a day's work—but this could be a good reason to quit your job [[2]]. A badly paid or temporary job can be as bad for a person's mental health as none at all, researchers claim. Little job security, [[3]] work and poor managers can all [[4]] on a person's well-being just as much as unemployment.","In fact, people who are unemployed can feel better-off [[5]] than those who are in poor jobs of low ‘psychosocial quality’, the report added. Researchers said government policies tend to [[6]] on job seekers when they should also take into [[7]] the quality of a person's job.","Writing in the journal Occupational and Environmental Medicine, a team at the Australian National University in Canberra said: This study has shown that work of poor psychosocial quality, [[8]] by low job control, high job demands and complexity, job insecurity and the perception of [[9]] pay, does not bestow (给予) the [[10]] mental health in jobs."],"bank":[["A","impact"],["B","benefits"],["C","characterized"],["D","affection"],["E","skip"],["F","physically"],["G","mentally"],["H","fair"],["I","unfair"],["J","demanding"],["K","focus"],["L","sufficient"],["M","account"],["N","together"],["O","altogether"]],"answers":["E","O","J","A","G","K","M","C","I","B"]},
+  {"unit":6,"paragraphs":["Christian fell in love with Joanne the moment they met. Christian asked Joanne to be his wife in Venice. Joanne told Christian the day they spent in Venice was one of the best days of her life. When Joanne was [[1]], they were ecstatic. Every time their baby kicked, Joanne would [[2]] Christian's hand, put it on her stomach. Joanne wanted to call their daughter Ilaria, because ‘Ilaria’ in Latin meant ‘always happy’. At that time, Christian's life was full of happiness.","No one could have [[3]] what would happen when Joanne gave birth. Ilaria was in [[4]] when she was ready to come. Worried about her daughter, Joanne looked in [[5]] and [[6]]. Meanwhile, Joanne's heart rate started going up and her blood pressure started going down. Half an hour later doctors told Christian the shocking news that Joanne died from [[7]] bleeding caused by an aneurysm.","On hearing the news that Joanne died, Christian's world fell [[8]] and he felt totally lost. Until the nurse told him it was a [[9]] that Ilaria was breathing on her own, Christian was determined to live for Ilaria and give Ilaria the best life he could. He would [[10]] up Ilaria in a way his wife would have been proud of and let Ilaria remember how special her mother was."],"bank":[["A","grab"],["B","foreseen"],["C","shout"],["D","bring"],["E","huge"],["F","screamed"],["G","pregnant"],["H","guess"],["I","down"],["J","apart"],["K","sigh"],["L","miracle"],["M","massive"],["N","distress"],["O","terror"]],"answers":["G","A","B","N","O","F","M","J","L","D"]},
+  {"unit":7,"paragraphs":["Music [[1]] everything around us. It is a [[2]], or important part of our lives. While there is no [[3]] theory about the origins of music that all scientists can agree upon, many theorize that music was an early precursor (前身) to spoken language. They consider, or [[4]] music to have been the bridge between the cries and gestures of other primates (灵长目动物), and our own more developed communication.","Music allows people to express themselves through many different forms. Whether you are a [[5]] who writes music independently, a world-[[6]] pop artist, a music teacher, or simply in [[7]] at a concert, you can be exactly who you are or who you want to be through music. Music also helps people communicate feelings that they may secretly [[8]], but have trouble expressing. In addition, it allows them to [[9]] difficult feelings, so that they can figure out how to deal with them.","It is easy to think of music as a mere form of entertainment, something an artist writes and records in a [[10]] to make money. The fact is, however, that music is a crucial tool that allows us to explore our own identities, and to communicate and connect with others."],"bank":[["A","extend"],["B","worthy"],["C","studio"],["D","prestigious"],["E","harbor"],["F","vision"],["G","vital"],["H","renowned"],["I","singular"],["J","attendance"],["K","process"],["L","occupies"],["M","musician"],["N","figure"],["O","perceive"]],"answers":["L","G","I","O","M","H","J","E","K","C"]},
+  {"unit":8,"paragraphs":["We interact with our world every day. When you get up in the morning, the sun greets you. When you step outside your door to go to school, you interact directly with the elements. However, how often have you stopped and really appreciated the world around you? We are [[1]] by our own modern conveniences.","With each season the world changes around us, slowly shifting from one season to the next. The weather varies from location to location, but nowhere on our planet is the weather always exactly the same. The [[2]] nature of time circles back every year, the seasons are reliable but the weather is not. And now with the planet [[3]] increasingly into global warming, the weather is getting even harder to predict. With each spin of the earth we are faced with a new day and the possibility for a change of weather. One morning the sun may be [[4]] through your window, but the next you just might be forced to pull on your favorite [[5]]. We react to the weather around us every day, but that does not mean we truly engage with it.","In our progressively fast-paced world, there is growing concern over how we interact with the world around us. The [[6]] is that there is a continuing loss of connection to the natural world. City dwellers do not [[7]] the trials of the everyday expectations of rural life. Our world of convenience has stripped our lives of color. How many of us can describe the [[8]] of snow falling in the early hours of the morning? When [[9]] by the bright sunlight, it is very difficult to recall the bitter cold of winter. It is the responsibility of every one of us to stand up for our world, not just for ourselves but also for the future. It is our [[10]] duty to take the time to experience our planet."],"bank":[["A","criticism"],["B","well"],["C","stifled"],["D","glitter"],["E","swallow"],["F","solemn"],["G","streaking"],["H","encounter"],["I","communication"],["J","ponderous"],["K","scarf"],["L","sheer"],["M","enveloped"],["N","deliver"],["O","sliding"]],"answers":["C","J","O","G","K","A","H","D","M","F"]}
+];
+  </script>
+  <script>
+window.CLOZE_TRANSLATIONS = [
+  {"unit":1,"paragraphs":["高中生为取得好成绩承受着相当大的压力。他们必须尽最大努力，才能实现未来的目标。他们的[[1]]是动力源泉，需要依靠它找到内在力量并取得成功。[[2]]很难定义，却容易辨认。学生必须努力超越日常作业，看到未来可能取得的[[3]]。无论当前的生活多么艰难、多么有压力，他们的[[4]]都会继续推动他们前进。无论课业多么[[5]]、看似多么传统，都要记得它最终会带来什么。","他们努力啃下的[[6]]作品，似乎与他们的生活没有直接的[[7]]。然而，只要花时间透过古体的语言和恢宏的叙事，他们就会发现自己与其中的[[8]]也有共同之处。那是对全人类都至关重要的种子：不断进步、在周围世界取得成功的持续[[9]]。","高中通向大学，大学通向职业，而职业为我们的未来奠定基础。人生旅途中的每一步都是我们面临的挑战。学生在努力实现梦想时，必须牢记这一点。超越生活表象的渴望必须[[10]]赢得，而对每一位高中生来说，第一场战斗就在教室里。"],"bank":["来之不易的","雄心；抱负","女主人公","普通的","热情的","青少年","产生；带来","文学作品","表象；肤浅","枯燥的","意义","渴望","抱负；愿望","成就；胜利","传统的"]},
+  {"unit":2,"paragraphs":["也许没有什么比走出初恋更痛苦了。正是这个男孩或女孩教会了你什么是坠入爱河。你曾以为对方是你的[[1]]，你们会一起度过余生。如今恋情结束了，你害怕自己再也无法和别人在一起时那么快乐。以下建议可以帮助你走出来。","尽情地哭吧，因为这会帮助你的[[2]]。之后你会感觉好很多。哭完后一定要打电话给最好的朋友，开心地聊一聊。[[3]]你们分手的原因、你讨厌对方的地方，以及你们始终无法达成一致的事情。[[5]]地[[4]]痛苦和孤独。随着时间推移，痛苦终将痊愈。","不要如此[[6]]，以为自己再也不会像爱初恋那样爱任何人。大多数初恋和[[7]]都发生在青少年时期或二十岁出头。向[[8]]看，你的人生还有很长，仍能去找寻一生所爱。","只要能从中有所收获，比如更了解自己，任何一段感情都不是错误。这可能是一个让自己变得更好的机会。你也可能发现自己是个非常[[9]]的恋人，这样你就可以采取措施，成为一个[[10]]嫉妒的男朋友或女朋友。"],"bank":["强烈地","更多","忍受","嫉妒的","心痛；伤心事","向前","明确的","选择；选项","灵魂伴侣","回忆；缅怀","较少地","勇敢地","探索","天真的","情绪"]},
+  {"unit":3,"paragraphs":["科幻作品不仅娱乐了数百万读者和观众，这一体裁还对技术产生了巨大影响。过去的虚构作品曾对一代代读者施展魔力。那些关于新地点和新世界的精彩描写激发了人们的[[1]]。然而，这不仅仅关乎故事有多有趣，它们实际上还帮助[[2]]我们的世界未来会是什么样子。","[[3]]早已为人所知能够改变思想，帮助人们超越自我，看到自己原本永远无法经历的世界和体验。通过把故事设定在平行世界和未来，读者和观众不仅获得一种[[4]]的方式，还能反观自身。科幻作品的重要作用之一，就是透过他人的视角审视我们的社会，从而研究我们的世界。这种距离让人能更透彻地审视当下社会，也使人能以[[5]]的方式看待那些我们无法正视的社会方面，为寻求改变留出必要空间。","这些虚构作品早已成为火花，帮助激发发明家创造我们日常使用的技术。科幻作品不只是对现实生活的[[6]]；在许多情况下，这些作品的[[7]]方面最终会逐渐渗透到我们的生活中。在许多此类技术出现之前就描写[[8]]的发展，就是最清楚的例子之一。对未来技术的[[9]]催生了许多[[10]]机械。谁知道科幻作品接下来还会激发什么技术。"],"bank":["影响","小说；虚构作品","描写","尤其","恰当的；充分的","休假；暂时逃避","困惑的","想象力","通信；交流","时段；位置","冒险","小部分","科学的","预测","机械的"]},
+  {"unit":4,"paragraphs":["育儿教育中心的[[1]]是教育并支持父母，以情绪健康的方式抚养孩子，使孩子在个人、社交和学业方面都能茁壮成长。我们的课程由[[2]]育儿教育者带领，形式生动、互动性强，让参与者能够分享经验并相互学习。父母有机会练习所学技能，从而带走自己能够理解、记住并应用于日常育儿生活的知识。","[[3]]强调为孩子提供无条件的关爱，同时设定坚定而合理的界限这两方面的[[4]]，我们努力让父母[[5]]在当今世界培养负责任的孩子所需的技能。","我们共同的[[6]]如下：我们相信没有完美的父母，也没有完美的孩子。考虑到各自的经历，每个人都在尽力而为。我们相信每个家庭都独一无二，都应得到高度重视、尊重和支持。我们相信，作出改变、改善关系永远为时不晚。健康的育儿方式是可以[[7]]的。","我们向父母传授当前研究表明最[[8]]的技能和知识，以营造培养出适应力强、自信且具备社交能力的孩子的环境。在家庭既有优势的基础上，我们帮助父母成为有批判性和[[9]]的思考者，[[10]]对待育儿决定，并成为家庭的倡导者。"],"bank":["帮助（过去式）","通过","真正的；名副其实的","使命","课程","优先事项","有效的","有创造力的","有意识的；慎重的","学会；习得","看似","具有；用","掌握","信念","重要性"]},
+  {"unit":5,"paragraphs":["有些人不需要任何借口就会[[1]]一天的工作，但这可能是[[2]]辞去工作的好理由。研究人员称，低薪或临时工作对心理健康的危害可能与没有工作一样大。工作保障少、工作[[3]]以及管理者差劲，都会像失业一样对一个人的幸福感产生[[4]]。","报告还指出，事实上，失业者在[[5]]上可能比那些从事低‘心理社会质量’工作的感觉更好。研究人员表示，政府政策往往[[6]]求职者，却也应该把一个人的工作质量考虑[[7]]。","澳大利亚国立大学堪培拉校区的一个团队在《职业与环境医学》期刊中写道：这项研究表明，心理社会质量差的工作以工作自主性低、工作要求和复杂度高、工作不稳定以及感觉薪酬[[9]]为[[8]]，并不能带来工作中心理健康方面的[[10]]。"],"bank":["影响","益处","以…为特征","感情","跳过；逃避","身体上地","心理上地","公平的","不公平的","要求高的；繁重的","聚焦","足够的","考虑；账目","一起","完全地"]},
+  {"unit":6,"paragraphs":["克里斯蒂安与乔安妮一见钟情。他在威尼斯向乔安妮求婚。乔安妮告诉他，他们在威尼斯度过的那一天是她一生中最美好的日子之一。乔安妮[[1]]时，他们欣喜若狂。每当宝宝踢动时，乔安妮都会[[2]]克里斯蒂安的手，放在自己的肚子上。她想给女儿取名伊拉莉亚，因为‘伊拉莉亚’在拉丁语中意为‘永远快乐’。那时，克里斯蒂安的生活充满幸福。","没有人能[[3]]乔安妮分娩时会发生什么。伊拉莉亚即将出生时陷入了[[4]]。乔安妮担心女儿，面露[[5]]并[[6]]。与此同时，乔安妮的心率开始上升，血压开始下降。半小时后，医生告诉克里斯蒂安一个令人震惊的消息：乔安妮因动脉瘤引起的[[7]]出血去世。","听到乔安妮去世的消息，克里斯蒂安的世界[[8]]了，他感到彻底迷失。直到护士告诉他伊拉莉亚能够自主呼吸是个[[9]]，克里斯蒂安才决定为伊拉莉亚活下去，并给她自己能提供的最好生活。他会以妻子引以为傲的方式把伊拉莉亚[[10]]大，并让她记住自己的母亲有多么特别。"],"bank":["抓住","预见","大喊","抚养；带来","巨大的","尖叫","怀孕","猜测","向下","破碎；分离","叹气","奇迹","大量的；严重的","危难；痛苦","恐惧"]},
+  {"unit":7,"paragraphs":["音乐[[1]]我们周围的一切。它是我们生活中[[2]]或重要的组成部分。虽然科学家们对于音乐起源还没有一个都能认同的[[3]]理论，但许多人推断，音乐是口语的早期前身。他们认为，或者说[[4]]，音乐曾是其他灵长类动物的叫声和手势与我们更发达的交流方式之间的桥梁。","音乐让人们通过多种形式表达自己。无论你是独立创作音乐的[[5]]、世界[[6]]的流行歌手、音乐教师，还是只是[[7]]音乐会的人，你都可以通过音乐做真实的自己，或成为自己想成为的人。音乐还帮助人们传达自己可能暗自[[8]]却难以表达的感受。此外，它也让人们能够[[9]]复杂的情绪，从而想出应对方法。","人们很容易把音乐仅仅看作一种娱乐，看作艺人在[[10]]里创作和录制来赚钱的东西。然而事实上，音乐是一种至关重要的工具，让我们探索自己的身份，并与他人交流和建立联系。"],"bank":["延伸","值得的","录音室","声望高的","怀有；藏有","愿景","至关重要的","著名的","单一的；统一的","出席；到场","处理；消化","占据","音乐人","人物；数字","理解；认为"]},
+  {"unit":8,"paragraphs":["我们每天都与周围的世界互动。早晨起床时，太阳迎接你。走出门去上学时，你直接与各种自然元素接触。然而，你有多少次停下来真正欣赏过周围的世界？我们被自己的现代便利设施所[[1]]。","随着季节更替，周围的世界慢慢从一个季节转向下一个季节。天气因地而异，但地球上没有任何地方的天气始终完全相同。时间[[2]]的特性每年循环往复；季节可靠，天气却不可靠。如今，随着地球日益[[3]]入全球变暖，天气变得更加难以预测。地球每自转一周，我们就迎来新的一天，也可能迎来天气变化。某个早晨，阳光可能[[4]]进你的窗户，但第二天你可能就不得不戴上自己最喜欢的[[5]]。我们每天对周围的天气作出反应，但这并不意味着我们真正与它互动。","在节奏日益加快的世界里，人们越来越担忧我们如何与周围世界互动。人们的[[6]]是，人与自然世界的联系正不断丧失。城市居民不会[[7]]乡村日常生活所要面对的艰辛。便利的世界剥夺了生活的色彩。我们中有多少人能描述清晨雪花[[8]]的样子？当被明亮的阳光[[9]]时，很难回想冬天的严寒。我们每个人都有责任为世界挺身而出，不仅为了自己，也为了未来。花时间体验我们的星球，是我们[[10]]的责任。"],"bank":["批评；指摘","很好地","抑制；扼杀","闪烁；闪光","吞咽","庄严的","飞驰；划过","遭遇；经历","交流","缓慢而沉重的","围巾","完全的","笼罩；包裹","递送","滑行；逐渐陷入"]}
+];
+  </script>
+  <script>
     const DATA = window.READING_DATA || [];
+    const CLOZE_DATA = window.CLOZE_DATA || [];
+    const CLOZE_TRANSLATIONS = window.CLOZE_TRANSLATIONS || [];
     const STORE_KEY = 'read-plus-progress-v1';
     const letters = ['A', 'B', 'C', 'D'];
-    const defaultProgress = { answers: {}, checked: {} };
+    const TOTAL_COUNT = DATA.reduce((sum, unit) => sum + unit.passages.reduce((count, passage) => count + passage.questions.length, 0), 0) + CLOZE_DATA.length * 10;
     let progress = loadProgress();
-    let state = { unit: 1, passage: 1, current: 0, showTranslation: false };
+    let state = { unit: 1, mode: 'reading', passage: 1, current: 0, showTranslation: false, showClozeTranslation: false };
     let toastTimer;
 
     function loadProgress() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-        return { answers: saved.answers || {}, checked: saved.checked || {} };
+        return {
+          answers: saved.answers || {},
+          checked: saved.checked || {},
+          cloze: saved.cloze || {},
+          clozeChecked: saved.clozeChecked || {},
+          marks: saved.marks || {}
+        };
       } catch (_) {
-        return { ...defaultProgress };
+        return { answers: {}, checked: {}, cloze: {}, clozeChecked: {}, marks: {} };
       }
     }
 
@@ -1938,7 +2028,10 @@ window.READING_DATA = [
 
     function currentUnit() { return DATA.find(unit => unit.unit === state.unit) || DATA[0]; }
     function currentPassage() { return currentUnit()?.passages.find(p => p.number === state.passage) || currentUnit()?.passages[0]; }
+    function currentCloze() { return CLOZE_DATA.find(cloze => cloze.unit === state.unit) || CLOZE_DATA[0]; }
     function qId(unit, passage, index) { return `u${unit}p${passage}q${index}`; }
+    function clozeId(unit) { return `u${unit}cloze`; }
+    function clozeQuestionId(unit, index) { return `u${unit}clozeq${index}`; }
 
     function unitDone(unit) {
       let done = 0;
@@ -1947,10 +2040,29 @@ window.READING_DATA = [
           if (progress.checked[qId(unit.unit, passage.number, index)]) done++;
         });
       });
+      if (progress.clozeChecked[clozeId(unit.unit)]) done += 10;
       return done;
     }
 
     function totalDone() { return DATA.reduce((sum, unit) => sum + unitDone(unit), 0); }
+
+    function unitMarked(unit) {
+      let marked = 0;
+      unit.passages.forEach(passage => passage.questions.forEach((_, index) => {
+        if (progress.marks[qId(unit.unit, passage.number, index)]) marked++;
+      }));
+      for (let index = 0; index < 10; index++) {
+        if (progress.marks[clozeQuestionId(unit.unit, index)]) marked++;
+      }
+      return marked;
+    }
+
+    function toggleMark(id) {
+      if (progress.marks[id]) delete progress.marks[id];
+      else progress.marks[id] = true;
+      saveProgress();
+      renderUnits();
+    }
 
     function renderAll() {
       if (!DATA.length) {
@@ -1961,17 +2073,18 @@ window.READING_DATA = [
       renderHeader();
       renderPassages();
       renderTabs();
-      renderQuestions();
+      renderPractice();
     }
 
     function renderUnits() {
       const list = document.getElementById('unitList');
       list.innerHTML = DATA.map(unit => {
         const done = unitDone(unit);
+        const marked = unitMarked(unit);
         return `<button class="unit-button ${unit.unit === state.unit ? 'active' : ''}" data-unit="${unit.unit}">
           <span class="unit-number">${String(unit.unit).padStart(2, '0')}</span>
-          <span class="unit-name"><strong>${escapeHtml(unit.title)}</strong><small>${done} / 10 题已完成</small></span>
-          <span class="unit-tick">${done === 10 ? '✓' : ''}</span>
+          <span class="unit-name"><strong>${escapeHtml(unit.title)}</strong><small>${done} / 20 题已完成${marked ? ` · 易错 ${marked}` : ''}</small></span>
+          <span class="unit-tick">${done === 20 ? '✓' : ''}</span>
         </button>`;
       }).join('');
       list.querySelectorAll('[data-unit]').forEach(button => button.addEventListener('click', () => {
@@ -1988,21 +2101,25 @@ window.READING_DATA = [
       const unit = currentUnit();
       const passage = currentPassage();
       const done = totalDone();
-      document.getElementById('crumb').innerHTML = `Section A &nbsp;/&nbsp; <b>Unit ${String(unit.unit).padStart(2, '0')} · ${escapeHtml(unit.title)}</b>`;
-      document.getElementById('unitEyebrow').textContent = `UNIT ${String(unit.unit).padStart(2, '0')} · ${unit.title} · PASSAGE ${passage.number === 1 ? 'ONE' : 'TWO'}`;
-      document.getElementById('passageTitle').textContent = passage.title;
-      document.getElementById('passageSubtitle').textContent = '5 道阅读理解选择题';
-      document.getElementById('overallText').textContent = `${done} / 80`;
-      document.getElementById('overallBar').style.width = `${done / 80 * 100}%`;
+      const isCloze = state.mode === 'cloze';
+      document.getElementById('crumb').innerHTML = `${isCloze ? 'Section III' : 'Section A'} &nbsp;/&nbsp; <b>Unit ${String(unit.unit).padStart(2, '0')} · ${escapeHtml(unit.title)}</b>`;
+      document.getElementById('unitEyebrow').textContent = `UNIT ${String(unit.unit).padStart(2, '0')} · ${unit.title} · ${isCloze ? 'BANKED CLOZE' : `PASSAGE ${passage.number === 1 ? 'ONE' : 'TWO'}`}`;
+      document.getElementById('passageTitle').textContent = isCloze ? `${unit.title} · 完形填空` : passage.title;
+      document.getElementById('passageSubtitle').textContent = isCloze ? '10 个空 · 15 个字母选项' : '5 道阅读理解选择题';
+      document.getElementById('overallText').textContent = `${done} / ${TOTAL_COUNT}`;
+      document.getElementById('overallBar').style.width = `${done / TOTAL_COUNT * 100}%`;
+      document.getElementById('resetButton').setAttribute('aria-label', isCloze ? '重置本单元完形填空的10个空' : '重置本篇阅读的5道题');
     }
 
     function renderPassages() {
       const unit = currentUnit();
       const container = document.getElementById('passageSwitch');
+      container.classList.toggle('hidden', state.mode === 'cloze');
       container.innerHTML = unit.passages.map(passage => `<button class="passage-button ${passage.number === state.passage ? 'active' : ''}" data-passage="${passage.number}">
         <span>Passage ${passage.number === 1 ? 'One' : 'Two'}</span><strong>${escapeHtml(passage.title)}</strong>
       </button>`).join('');
       container.querySelectorAll('[data-passage]').forEach(button => button.addEventListener('click', () => {
+        state.mode = 'reading';
         state.passage = Number(button.dataset.passage);
         state.current = 0;
         renderAll();
@@ -2017,9 +2134,119 @@ window.READING_DATA = [
         const id = qId(unit.unit, passage.number, i);
         return progress.checked[id] && progress.answers[id] === q.answer;
       }).length;
+      const cloze = currentCloze();
+      const id = clozeId(unit.unit);
+      const selected = progress.cloze[id] || {};
+      const clozeChecked = Boolean(progress.clozeChecked[id]);
+      const clozeScore = cloze.answers.filter((answer, index) => selected[index] === answer).length;
+      const scoreText = state.mode === 'cloze'
+        ? (clozeChecked ? `答对 <b>${clozeScore}/10</b>` : `已填写 <b>${Object.keys(selected).length}/10</b>`)
+        : `本篇已核对 <b>${checkedCount}/5</b> · 答对 <b>${correctCount}</b>`;
       document.getElementById('workspaceTabs').innerHTML = `
-        <span class="mode-tab active">阅读理解 · 5 题</span>
-        <span class="mode-score">已核对 <b>${checkedCount}/5</b> · 答对 <b>${correctCount}</b></span>`;
+        <button class="mode-tab ${state.mode === 'reading' ? 'active' : ''}" data-mode="reading">阅读理解</button>
+        <button class="mode-tab ${state.mode === 'cloze' ? 'active' : ''}" data-mode="cloze">完形填空 · 10 空</button>
+        <span class="mode-score">${scoreText}</span>`;
+      document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
+        state.mode = button.dataset.mode;
+        state.current = 0;
+        renderAll();
+      }));
+    }
+
+    function renderPractice() {
+      if (state.mode === 'cloze') renderCloze();
+      else renderQuestions();
+    }
+
+    function renderCloze() {
+      const unit = currentUnit();
+      const cloze = currentCloze();
+      const translations = CLOZE_TRANSLATIONS.find(item => item.unit === unit.unit);
+      const id = clozeId(unit.unit);
+      const selected = progress.cloze[id] || {};
+      const checked = Boolean(progress.clozeChecked[id]);
+      const filledCount = cloze.answers.filter((_, index) => selected[index]).length;
+      const correctCount = cloze.answers.filter((answer, index) => selected[index] === answer).length;
+      const usedLetters = Object.values(selected);
+      const wordFor = letter => cloze.bank.find(item => item[0] === letter)?.[1] || '';
+      const area = document.getElementById('practiceArea');
+      const paragraphs = cloze.paragraphs.map(paragraph => escapeHtml(paragraph).replace(/\[\[(\d+)\]\]/g, (_, number) => {
+        const index = Number(number) - 1;
+        const value = selected[index] || '';
+        const status = checked ? (value === cloze.answers[index] ? 'correct' : 'wrong') : '';
+        const markId = clozeQuestionId(unit.unit, index);
+        return `<span class="cloze-input"><select class="cloze-blank ${status}" data-cloze-index="${index}" aria-label="第${number}空" ${checked ? 'disabled' : ''}>
+          <option value="">字母</option>
+          ${cloze.bank.map(([letter]) => `<option value="${letter}" ${value === letter ? 'selected' : ''}>${letter}</option>`).join('')}
+        </select><button class="cloze-mark ${progress.marks[markId] ? 'active' : ''}" data-cloze-mark="${index}" aria-pressed="${Boolean(progress.marks[markId])}" aria-label="第${number}空${progress.marks[markId] ? '取消易错标记' : '标记易错'}" title="标记此空高出错率"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4m0 1h10l-2 4 2 4H5"/></svg></button></span>`;
+      }));
+      area.innerHTML = `<div class="cloze-view">
+        <div class="cloze-header">
+          <p class="cloze-note">从下方黄色词库中选择字母填入空格，每个字母只能使用一次。全部填完后点击“核对答案”。</p>
+          <button class="translate-toggle ${state.showClozeTranslation ? 'active' : ''}" id="translateCloze" aria-pressed="${state.showClozeTranslation}"><span class="translate-icon">译</span>${state.showClozeTranslation ? '收起翻译' : '一键翻译'}</button>
+        </div>
+        <div class="cloze-passage">${paragraphs.map((paragraph, index) => {
+          const translation = escapeHtml(translations.paragraphs[index]).replace(/\[\[(\d+)\]\]/g, '【$1】');
+          return `<p>${paragraph}</p>${state.showClozeTranslation ? `<p class="cloze-translation-text">${translation}</p>` : ''}`;
+        }).join('')}</div>
+        <div class="word-bank">
+          <div class="word-bank-title">WORD BANK · 字母选项</div>
+          <div class="word-bank-grid">${cloze.bank.map(([letter, word], index) => `<div class="word-option ${usedLetters.includes(letter) ? 'used' : ''}" data-bank-letter="${letter}"><b>${letter}.</b><span>${escapeHtml(word)}${state.showClozeTranslation ? `<small class="word-translation">${escapeHtml(translations.bank[index])}</small>` : ''}</span></div>`).join('')}</div>
+        </div>
+        ${checked ? `<div class="feedback ${correctCount === 10 ? 'correct' : 'wrong'} cloze-result"><strong>本篇答对 ${correctCount} / 10 空</strong>${correctCount === 10 ? '全部正确，完成本篇练习。' : '正确答案如下，红色项目为你的答错项。'}
+          <div class="cloze-review">${cloze.answers.map((answer, index) => {
+            const wrong = selected[index] !== answer;
+            return `<div class="cloze-review-item ${wrong ? 'wrong' : ''}"><b>${index + 1}. ${answer} · ${escapeHtml(wordFor(answer))}</b><small>${wrong ? `你的答案：${selected[index] || '未填'}` : '回答正确'}</small></div>`;
+          }).join('')}</div>
+        </div>` : ''}
+        <div class="cloze-actions">
+          <span class="cloze-status" id="clozeFilled">已填写 ${filledCount} / 10 空</span>
+          ${checked ? '<button class="btn" id="retryCloze">再练一次</button>' : `<button class="btn btn-primary" id="checkCloze" ${filledCount === 10 ? '' : 'disabled'}>核对答案</button>`}
+        </div>
+      </div>`;
+
+      area.querySelectorAll('[data-cloze-index]').forEach(select => select.addEventListener('change', () => {
+        const index = Number(select.dataset.clozeIndex);
+        const previous = selected[index] || '';
+        const value = select.value;
+        const duplicate = value && Object.entries(selected).some(([key, letter]) => Number(key) !== index && letter === value);
+        if (duplicate) {
+          select.value = previous;
+          showToast('每个字母只能使用一次，请先更换已占用的空格');
+          return;
+        }
+        if (value) selected[index] = value;
+        else delete selected[index];
+        progress.cloze[id] = selected;
+        saveProgress();
+        const nowFilled = cloze.answers.filter((_, i) => selected[i]).length;
+        document.getElementById('clozeFilled').textContent = `已填写 ${nowFilled} / 10 空`;
+        document.getElementById('checkCloze').disabled = nowFilled !== 10;
+        area.querySelectorAll('[data-bank-letter]').forEach(item => item.classList.toggle('used', Object.values(selected).includes(item.dataset.bankLetter)));
+        renderTabs();
+      }));
+      area.querySelectorAll('[data-cloze-mark]').forEach(button => button.addEventListener('click', () => {
+        toggleMark(clozeQuestionId(unit.unit, Number(button.dataset.clozeMark)));
+        renderCloze();
+      }));
+      document.getElementById('translateCloze').addEventListener('click', () => {
+        state.showClozeTranslation = !state.showClozeTranslation;
+        renderCloze();
+      });
+      const checkButton = document.getElementById('checkCloze');
+      if (checkButton) checkButton.addEventListener('click', () => {
+        if (cloze.answers.some((_, index) => !selected[index])) return;
+        progress.clozeChecked[id] = true;
+        saveProgress();
+        renderAll();
+      });
+      const retryButton = document.getElementById('retryCloze');
+      if (retryButton) retryButton.addEventListener('click', () => {
+        delete progress.cloze[id];
+        delete progress.clozeChecked[id];
+        saveProgress();
+        renderAll();
+      });
     }
 
     function renderQuestions() {
@@ -2030,17 +2257,19 @@ window.READING_DATA = [
       const id = qId(unit.unit, passage.number, index);
       const selected = progress.answers[id];
       const checked = Boolean(progress.checked[id]);
+      const marked = Boolean(progress.marks[id]);
       const isCorrect = selected === question.answer;
       const area = document.getElementById('practiceArea');
       area.innerHTML = `<div class="question-view">
         <div class="question-meta">
           <span class="question-count">QUESTION ${String(index + 1).padStart(2, '0')} / 05</span>
           <div class="question-tools">
+            <button class="mark-toggle ${marked ? 'active' : ''}" id="markQuestion" aria-pressed="${marked}" title="标记此题高出错率"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4m0 1h10l-2 4 2 4H5"/></svg>${marked ? '已标易错' : '标记易错'}</button>
             <button class="translate-toggle ${state.showTranslation ? 'active' : ''}" id="translateQuestion" aria-pressed="${state.showTranslation}"><span class="translate-icon">译</span>${state.showTranslation ? '收起翻译' : '一键翻译'}</button>
             <div class="question-dots">${passage.questions.map((q, i) => {
               const qid = qId(unit.unit, passage.number, i);
               const status = progress.checked[qid] ? (progress.answers[qid] === q.answer ? 'correct' : 'wrong') : '';
-              return `<button class="question-dot ${i === index ? 'active' : ''} ${status}" data-index="${i}" aria-label="第${i + 1}题">${i + 1}</button>`;
+              return `<button class="question-dot ${i === index ? 'active' : ''} ${status} ${progress.marks[qid] ? 'marked' : ''}" data-index="${i}" aria-label="第${i + 1}题${progress.marks[qid] ? '，易错标记' : ''}">${i + 1}</button>`;
             }).join('')}</div>
           </div>
         </div>
@@ -2069,6 +2298,10 @@ window.READING_DATA = [
         </div>
       </div>`;
 
+      document.getElementById('markQuestion').addEventListener('click', () => {
+        toggleMark(id);
+        renderQuestions();
+      });
       document.getElementById('translateQuestion').addEventListener('click', () => {
         state.showTranslation = !state.showTranslation;
         renderQuestions();
@@ -2136,8 +2369,18 @@ window.READING_DATA = [
     document.getElementById('backdrop').addEventListener('click', closeSidebar);
     document.getElementById('resetButton').addEventListener('click', () => {
       const unit = currentUnit();
+      if (state.mode === 'cloze') {
+        const id = clozeId(unit.unit);
+        if (!confirm(`确定重置 Unit ${unit.unit} 的完形填空吗？两篇阅读和其他单元不受影响，易错标记会保留。`)) return;
+        delete progress.cloze[id];
+        delete progress.clozeChecked[id];
+        saveProgress();
+        renderAll();
+        showToast(`Unit ${unit.unit} · 完形填空已重置`);
+        return;
+      }
       const passage = currentPassage();
-      if (!confirm(`确定重置本篇 Passage ${passage.number} 的 5 道题吗？另一篇阅读和其他单元不受影响。`)) return;
+      if (!confirm(`确定重置本篇 Passage ${passage.number} 的 5 道题吗？另一篇阅读、完形填空和其他单元不受影响，易错标记会保留。`)) return;
       passage.questions.forEach((_, index) => {
         const id = qId(unit.unit, passage.number, index);
         delete progress.answers[id];
@@ -2149,7 +2392,7 @@ window.READING_DATA = [
       showToast(`Unit ${unit.unit} · Passage ${passage.number} 已重置`);
     });
     document.addEventListener('keydown', event => {
-      if (['TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (state.mode !== 'reading' || ['TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
       const number = Number(event.key);
       if (number >= 1 && number <= 4) {
         const option = document.querySelector(`[data-letter="${letters[number - 1]}"]`);
