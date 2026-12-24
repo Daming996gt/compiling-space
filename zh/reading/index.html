@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>READ+ · 英语阅读训练</title>
+  <style>
+    :root {
+      --ink: #17231f;
+      --muted: #6e7872;
+      --paper: #f4f5f0;
+      --card: #ffffff;
+      --line: #e3e7df;
+      --green: #245c46;
+      --green-dark: #183e30;
+      --lime: #c9ef9b;
+      --lime-soft: #eef8e3;
+      --red: #b7463c;
+      --red-soft: #fff1ee;
+      --amber: #9b671b;
+      --shadow: 0 12px 36px rgba(23, 35, 31, .07);
+      --sidebar: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, select, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(36, 92, 70, .2);
+      outline-offset: 2px;
+    }
+    .hidden { display: none !important; }
+
+    .app { min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+      width: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 20px 20px;
+      overflow-y: auto;
+      color: #f7faf5;
+      background: var(--green-dark);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 26px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 13px;
+      display: grid; place-items: center;
+      color: var(--green-dark); background: var(--lime);
+      font-weight: 900; font-size: 20px; letter-spacing: -1px;
+    }
+    .brand-name { font-size: 21px; line-height: 1.1; font-weight: 800; letter-spacing: -.5px; }
+    .brand-sub { margin-top: 5px; color: #a9beb4; font-size: 11px; letter-spacing: 1.6px; }
+    .side-label {
+      padding: 0 10px; margin: 4px 0 12px;
+      color: #8fa99c; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    }
+    .unit-list { display: grid; gap: 6px; }
+    .unit-button {
+      width: 100%; border: 0; border-radius: 13px; padding: 12px;
+      display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px;
+      text-align: left; cursor: pointer; color: #d7e3dd; background: transparent;
+      transition: background .18s, color .18s, transform .18s;
+    }
+    .unit-button:hover { background: rgba(255, 255, 255, .07); transform: translateX(2px); }
+    .unit-button.active { color: #fff; background: rgba(201, 239, 155, .13); }
+    .unit-number {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border: 1px solid rgba(255, 255, 255, .14); border-radius: 10px;
+      color: #b8cbc1; font-size: 12px; font-weight: 800;
+    }
+    .unit-button.active .unit-number { color: var(--green-dark); border-color: var(--lime); background: var(--lime); }
+    .unit-name { min-width: 0; }
+    .unit-name strong { display: block; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+    .unit-name small { display: block; margin-top: 4px; color: #8fa99c; font-size: 10px; }
+    .unit-button.active .unit-name small { color: #bfd3c8; }
+    .unit-tick { color: var(--lime); font-size: 14px; font-weight: 800; }
+    .sidebar-foot {
+      margin-top: auto; padding: 22px 10px 4px;
+      color: #8fa99c; font-size: 11px; line-height: 1.7;
+    }
+    .sidebar-foot span { display: inline-block; margin-right: 6px; color: var(--lime); }
+
+    .main { min-height: 100vh; margin-left: var(--sidebar); }
+    .topbar {
+      height: 76px; padding: 0 42px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      border-bottom: 1px solid var(--line); background: rgba(244, 245, 240, .92);
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px);
+    }
+    .crumb { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .crumb b { color: var(--ink); }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .no-passage {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 12px; border: 1px solid #dce5d6; border-radius: 999px;
+      color: var(--green); background: #f9fcf5; font-size: 11px; font-weight: 700;
+    }
+    .no-passage::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #5f9c65; }
+    .icon-button {
+      width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 11px;
+      display: grid; place-items: center; cursor: pointer; background: var(--card);
+    }
+    .icon-button:hover { border-color: #b9c5bb; }
+    .icon-button svg { width: 17px; height: 17px; }
+    .menu-button { display: none; }
+
+    .content { width: min(1050px, calc(100% - 64px)); margin: 0 auto; padding: 42px 0 64px; }
+    .overview { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 28px; margin-bottom: 30px; }
+    .eyebrow { margin-bottom: 10px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
+    h1 { margin: 0; max-width: 760px; font-size: clamp(27px, 3.4vw, 43px); line-height: 1.16; letter-spacing: -1.5px; }
+    .overview p { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+    .overall {
+      min-width: 180px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.55);
+    }
+    .overall-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    .overall-top span { color: var(--muted); font-size: 11px; }
+    .overall-top strong { font-size: 20px; letter-spacing: -.6px; }
+    .progress-track { height: 5px; margin-top: 12px; overflow: hidden; border-radius: 10px; background: #e1e6dd; }
+    .progress-fill { height: 100%; border-radius: inherit; background: var(--green); transition: width .3s; }
+
+    .passage-switch {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+      padding: 6px; margin-bottom: 22px; border: 1px solid var(--line); border-radius: 17px; background: #eceee8;
+    }
+    .passage-button {
+      min-width: 0; border: 0; border-radius: 12px; padding: 12px 18px; cursor: pointer;
+      color: var(--muted); background: transparent; text-align: left; transition: .18s;
+    }
+    .passage-button:hover { color: var(--ink); }
+    .passage-button.active { color: var(--ink); background: #fff; box-shadow: 0 3px 12px rgba(23, 35, 31, .06); }
+    .passage-button span { display: block; margin-bottom: 4px; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .passage-button strong { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+
+    .workspace { overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: var(--shadow); }
+    .workspace-tabs { display: flex; align-items: center; gap: 6px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+    .mode-tab {
+      border: 0; border-radius: 10px; padding: 10px 15px; cursor: pointer;
+      color: var(--muted); background: transparent; font-size: 12px; font-weight: 700;
+    }
+    .mode-tab:hover { background: #f3f5f0; }
+    .mode-tab.active { color: var(--green-dark); background: var(--lime-soft); }
+    .mode-score { margin-left: auto; color: var(--muted); font-size: 11px; }
+    .mode-score b { color: var(--green); }
+
+    .question-view { padding: 34px 40px 30px; }
+    .question-meta { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .question-count { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: 1.4px; }
+    .question-tools { display: flex; align-items: center; gap: 14px; }
+    .translate-toggle {
+      min-height: 32px; padding: 6px 11px; border: 1px solid #d7e1d3; border-radius: 9px;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      color: var(--green); background: #f7faf4; font-size: 11px; font-weight: 700;
+    }
+    .translate-toggle:hover, .translate-toggle.active { border-color: #b7d3ad; background: var(--lime-soft); }
+    .translate-icon {
+      width: 19px; height: 19px; display: grid; place-items: center; border-radius: 5px;
+      color: #fff; background: var(--green); font-size: 10px;
+    }
+    .question-translation {
+      margin: 0 0 24px; padding: 12px 15px; border-left: 3px solid #9fc18e; border-radius: 0 10px 10px 0;
+      color: #42564b; background: #f4f7f1; font-size: 14px; line-height: 1.75;
+    }
+    .question-title.translated { margin-bottom: 12px; }
+    .option-translation { display: block; margin-top: 5px; color: #5c7365; font-size: 12px; line-height: 1.55; }
+    .question-dots { display: flex; gap: 7px; }
+    .question-dot {
+      width: 27px; height: 27px; padding: 0; border: 1px solid var(--line); border-radius: 8px;
+      cursor: pointer; color: var(--muted); background: #fff; font-size: 10px; font-weight: 700;
+    }
+    .question-dot.active { color: #fff; border-color: var(--green); background: var(--green); }
+    .question-dot.correct:not(.active) { color: var(--green); border-color: #c7dfc9; background: #edf7e9; }
+    .question-dot.wrong:not(.active) { color: var(--red); border-color: #efc9c3; background: var(--red-soft); }
+    .question-title { margin: 0 0 26px; font-size: clamp(18px, 2vw, 23px); line-height: 1.5; letter-spacing: -.25px; }
+    .options { display: grid; gap: 11px; }
+    .option {
+      width: 100%; min-height: 60px; padding: 14px 17px;
+      display: grid; grid-template-columns: 34px 1fr 22px; align-items: center; gap: 13px;
+      border: 1px solid var(--line); border-radius: 14px; cursor: pointer;
+      text-align: left; background: #fff; transition: border .16s, background .16s, transform .16s;
+    }
+    .option:hover:not(:disabled) { border-color: #a9bbae; transform: translateY(-1px); }
+    .option.selected { border-color: var(--green); background: #f4f9f1; }
+    .option:disabled { cursor: default; opacity: 1; }
+    .option-letter {
+      width: 32px; height: 32px; display: grid; place-items: center;
+      border: 1px solid #dfe4dc; border-radius: 9px; color: var(--muted); background: #f7f8f5;
+      font-size: 12px; font-weight: 800;
+    }
+    .option.selected .option-letter { color: #fff; border-color: var(--green); background: var(--green); }
+    .option-text { font-size: 14px; line-height: 1.55; }
+    .option-state { font-size: 17px; font-weight: 800; text-align: center; }
+    .option.is-correct { border-color: #8db894; background: #f0f8eb; }
+    .option.is-correct .option-letter { color: #fff; border-color: #4c8660; background: #4c8660; }
+    .option.is-correct .option-state { color: #4c8660; }
+    .option.is-wrong { border-color: #dfa59d; background: var(--red-soft); }
+    .option.is-wrong .option-letter { color: #fff; border-color: var(--red); background: var(--red); }
+    .option.is-wrong .option-state { color: var(--red); }
+    .option.dimmed { opacity: .58 !important; }
+
+    .feedback { margin-top: 20px; padding: 16px 18px; border-radius: 13px; font-size: 13px; line-height: 1.7; }
+    .feedback.correct { color: #285d3b; background: #eef7e9; }
+    .feedback.wrong { color: #8e3e36; background: var(--red-soft); }
+    .feedback strong { display: block; margin-bottom: 3px; }
+    .question-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line);
+    }
+    .footer-right { display: flex; gap: 9px; }
+    .btn {
+      min-height: 42px; padding: 10px 17px; border: 1px solid var(--line); border-radius: 11px;
+      cursor: pointer; background: #fff; font-size: 12px; font-weight: 700; transition: .16s;
+    }
+    .btn:hover:not(:disabled) { border-color: #a8b7aa; transform: translateY(-1px); }
+    .btn:disabled { cursor: not-allowed; opacity: .4; }
+    .btn-primary { color: #fff; border-color: var(--green); background: var(--green); }
+    .btn-primary:hover:not(:disabled) { border-color: var(--green-dark); background: var(--green-dark); }
+    .btn-lime { color: var(--green-dark); border-color: var(--lime); background: var(--lime); }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+
+    .empty-state { padding: 70px 30px; text-align: center; color: var(--muted); }
+    .toast {
+      position: fixed; right: 28px; bottom: 28px; z-index: 60;
+      max-width: min(360px, calc(100vw - 40px)); padding: 13px 17px;
+      border-radius: 12px; color: #fff; background: var(--ink); box-shadow: var(--shadow);
+      font-size: 12px; line-height: 1.6; opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: .2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .backdrop { display: none; }
+
+    @media (max-width: 900px) {
+      :root { --sidebar: 250px; }
+      .content { width: calc(100% - 40px); }
+      .topbar { padding: 0 22px; }
+      .question-view { padding: 28px; }
+    }
+    @media (max-width: 720px) {
+      .sidebar { transform: translateX(-100%); transition: transform .22s; width: 280px; }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop { position: fixed; inset: 0; z-index: 25; display: block; border: 0; background: rgba(10, 25, 18, .42); }
+      .main { margin-left: 0; }
+      .menu-button { display: grid; }
+      .topbar { height: 66px; padding: 0 16px; }
+      .crumb { display: none; }
+      .no-passage { padding: 7px 10px; font-size: 10px; }
+      .content { width: calc(100% - 28px); padding: 28px 0 45px; }
+      .overview { grid-template-columns: 1fr; gap: 18px; }
+      .overall { min-width: 0; }
+      h1 { font-size: 29px; }
+      .passage-button { padding: 11px 12px; }
+      .passage-button strong { font-size: 11px; }
+      .workspace-tabs { padding: 12px 14px; flex-wrap: wrap; }
+      .mode-score { width: 100%; margin: 2px 4px 0; }
+      .question-view { padding: 24px 18px; }
+      .question-meta { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .question-tools { width: 100%; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .question-title { font-size: 18px; }
+      .question-translation { font-size: 13px; }
+      .option { grid-template-columns: 31px 1fr 18px; gap: 10px; padding: 12px; }
+      .option-text { font-size: 13px; }
+      .question-footer { align-items: stretch; flex-direction: column-reverse; }
+      .footer-right { display: grid; grid-template-columns: 1fr 1fr; }
+      .question-footer > .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">R+</div>
+        <div><div class="brand-name">READ+</div><div class="brand-sub">IN-DEPTH READING</div></div>
+      </div>
+      <div class="side-label">UNITS · 单元目录</div>
+      <nav class="unit-list" id="unitList" aria-label="单元目录"></nav>
+      <div class="sidebar-foot"><span>●</span>所有进度仅保存在当前浏览器<br>无需联网，可随时继续练习</div>
+    </aside>
+    <button class="backdrop hidden" id="backdrop" aria-label="关闭目录"></button>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuButton" aria-label="打开单元目录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="crumb" id="crumb"></div>
+        <div class="top-actions">
+          <div class="no-passage">专注答题 · 不显示阅读原文</div>
+          <button class="icon-button" id="resetButton" title="重置本篇阅读" aria-label="重置本篇阅读的5道题">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="overview">
+          <div>
+            <div class="eyebrow" id="unitEyebrow"></div>
+            <h1 id="passageTitle"></h1>
+            <p id="passageSubtitle"></p>
+          </div>
+          <div class="overall">
+            <div class="overall-top"><span>总学习进度</span><strong id="overallText">0 / 80</strong></div>
+            <div class="progress-track"><div class="progress-fill" id="overallBar" style="width:0%"></div></div>
+          </div>
+        </section>
+
+        <div class="passage-switch" id="passageSwitch"></div>
+        <section class="workspace">
+          <div class="workspace-tabs" id="workspaceTabs"></div>
+          <div id="practiceArea"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+window.READING_DATA = [
+  {
+    "unit": 1,
+    "title": "Modern University",
+    "passages": [
+      {
+        "number": 1,
+        "title": "This Is What a University of the Future Looks Like",
+        "questions": [
+          {
+            "question": "What is Coventry University's latest move?",
+            "questionZh": "考文垂大学的最新举措是什么？",
+            "options": [
+              "To start classes online.",
+              "To offer some online degrees gradually.",
+              "To open all degrees online immediately.",
+              "To combine the traditional approach with online approach."
+            ],
+            "optionsZh": [
+              "开始在线授课。",
+              "逐步提供一些在线学位。",
+              "立即在线开设所有学位课程。",
+              "将传统教学方式与在线教学方式相结合。"
+            ],
+            "answer": "B",
+            "explanation": "考文垂大学计划在未来五年陆续开设50个完全在线学位，因此是逐步提供部分在线学位。"
+          },
+          {
+            "question": "What is one of the major factors that have limited the development of online education?",
+            "questionZh": "制约在线教育发展的主要因素之一是什么？",
+            "options": [
+              "The inefficient technology use.",
+              "The inferior quality of online courses.",
+              "The low completion rates of the online courses.",
+              "The unacceptability of online courses from students and parents."
+            ],
+            "optionsZh": [
+              "技术使用效率低下。",
+              "在线课程质量较差。",
+              "在线课程完成率低。",
+              "学生和家长不接受在线课程。"
+            ],
+            "answer": "C",
+            "explanation": "第二段明确把在线课程完成率低列为制约在线教育广泛采用的因素之一。"
+          },
+          {
+            "question": "What are the first online degrees offered by Coventry University starting from 2018?",
+            "questionZh": "考文垂大学自2018年起首批开设的在线学位有哪些？",
+            "options": [
+              "Business and law.",
+              "Health and life sciences.",
+              "Engineering.",
+              "All of the above."
+            ],
+            "optionsZh": [
+              "商科与法律。",
+              "健康与生命科学。",
+              "工程学。",
+              "以上都是。"
+            ],
+            "answer": "D",
+            "explanation": "首批研究生项目同时涵盖商科与法律、健康与生命科学以及工程，三个单项都包括在内。"
+          },
+          {
+            "question": "What are the procedures that students can follow in order to get an online degree?",
+            "questionZh": "学生要获得在线学位，可以遵循怎样的流程？",
+            "options": [
+              "They can start their studies for free and then decide whether to enroll for a full degree.",
+              "They must pass an entrance exam online first and then go on with their online learning.",
+              "They should complete several short courses within a year and then enroll for a full degree.",
+              "They must follow the pay-as-you-go options from the very beginning."
+            ],
+            "optionsZh": [
+              "他们可以免费开始学习，然后决定是否注册攻读完整学位。",
+              "他们必须先通过在线入学考试，然后才能继续在线学习。",
+              "他们应在一年内完成几门短期课程，然后注册攻读完整学位。",
+              "他们必须从一开始就采用按学习进度付费的方式。"
+            ],
+            "answer": "A",
+            "explanation": "学生可以先免费学习并完成一系列短课程，再决定是否注册完整学位，并无必须先参加入学考试等要求。"
+          },
+          {
+            "question": "Why is online learning so important for UK universities, especially in times of political and economic uncertainty?",
+            "questionZh": "为什么在线学习对英国大学如此重要，尤其是在政治和经济形势不确定的时期？",
+            "options": [
+              "Because it will be a cheaper way to deliver high-quality education to students.",
+              "Because online education is the trend of development.",
+              "Because it is essential for UK universities to attract foreign students.",
+              "All of the above."
+            ],
+            "optionsZh": [
+              "因为它能以更低的成本为学生提供高质量教育。",
+              "因为在线教育是发展趋势。",
+              "因为它对英国大学吸引外国学生至关重要。",
+              "以上都是。"
+            ],
+            "answer": "C",
+            "explanation": "在政治和经济不确定性下，在线学习被视为英国大学吸引国际学生的重要途径。"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "ChatGPT and AI: Embracing the Future of Education",
+        "questions": [
+          {
+            "question": "When ChatGPT was released in November 2022, how did people respond to it?",
+            "questionZh": "ChatGPT于2022年11月发布时，人们作何反应？",
+            "options": [
+              "It was welcomed by the mainstream media.",
+              "People were shocked by it.",
+              "People held different views about it.",
+              "It was immediately banned by schools."
+            ],
+            "optionsZh": [
+              "它受到主流媒体的欢迎。",
+              "人们对此感到震惊。",
+              "人们对它持有不同看法。",
+              "学校立即禁用了它。"
+            ],
+            "answer": "C",
+            "explanation": "发布后媒体和社交平台反响热烈，但一些教育部门迅速禁用，说明公众态度并不一致。"
+          },
+          {
+            "question": "What are the sources of the responses produced by ChatGPT?",
+            "questionZh": "ChatGPT生成的回答来源于什么？",
+            "options": [
+              "Conversations and dialogues between people.",
+              "Large amounts of text data gathered from books and the Internet.",
+              "Huge amounts of books in the library.",
+              "Machine-translated text in different languages."
+            ],
+            "optionsZh": [
+              "人与人之间的交谈和对话。",
+              "从书籍和互联网收集的大量文本数据。",
+              "图书馆中的海量书籍。",
+              "不同语言的机器翻译文本。"
+            ],
+            "answer": "B",
+            "explanation": "ChatGPT的大型语言模型以书籍和互联网上的海量文本训练，回应据此生成。"
+          },
+          {
+            "question": "How is the quality of the responses produced by ChatGPT?",
+            "questionZh": "ChatGPT生成的回答质量如何？",
+            "options": [
+              "The responses are not flawless at all.",
+              "The responses are natural and impressive.",
+              "The responses are rigid and hard to understand.",
+              "The responses are accurate and have no mistakes."
+            ],
+            "optionsZh": [
+              "这些回答远非完美无缺。",
+              "这些回答自然且令人印象深刻。",
+              "这些回答生硬且难以理解。",
+              "这些回答准确无误。"
+            ],
+            "answer": "A",
+            "explanation": "文中指出其内容并非都措辞得当或正确，有时还可能不准确、不真实或具有误导性。"
+          },
+          {
+            "question": "What is the author's prospect of AI in our studies?",
+            "questionZh": "作者对人工智能在学习中的应用前景有何看法？",
+            "options": [
+              "AI will change the way we study very quickly.",
+              "AI will not bring any great changes to the way we study in the near future.",
+              "AI will beat humans in terms of study.",
+              "AI will be a good tool to help us do experiments."
+            ],
+            "optionsZh": [
+              "人工智能将非常迅速地改变我们的学习方式。",
+              "在不久的将来，人工智能不会给我们的学习方式带来任何重大变化。",
+              "人工智能将在学习方面战胜人类。",
+              "人工智能将成为帮助我们做实验的好工具。"
+            ],
+            "answer": "B",
+            "explanation": "作者认为人工智能最终会改变学习方式，但近期不会出现深远变化。"
+          },
+          {
+            "question": "How should students use AI tools like ChatGPT in their studies and assessments?",
+            "questionZh": "学生应如何在学习和考核中使用ChatGPT等人工智能工具？",
+            "options": [
+              "They can use AI tools in whatever way they like.",
+              "They shouldn't use ChatGPT or other AI tools in their studies and assessments.",
+              "They don't need to acknowledge using AI tools in their studies.",
+              "They should use AI tools critically and can see their limitations."
+            ],
+            "optionsZh": [
+              "他们可以随心所欲地使用人工智能工具。",
+              "他们不应在学习和考核中使用ChatGPT或其他人工智能工具。",
+              "他们在学习中无需说明自己使用了人工智能工具。",
+              "他们应批判性地使用人工智能工具，并能认识到其局限性。"
+            ],
+            "answer": "D",
+            "explanation": "学生应像对待其他学习资源一样批判性地使用人工智能，并诚实认识其局限。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 2,
+    "title": "Travelling",
+    "passages": [
+      {
+        "number": 1,
+        "title": "Beyond Beijing: Three Chinese Cities You Need to Know",
+        "questions": [
+          {
+            "question": "Beijing, Shanghai and Hong Kong are examples of ________.",
+            "questionZh": "北京、上海和香港是________的例子。",
+            "options": [
+              "justifiable cities",
+              "headline-stealing cities",
+              "less well-known cities",
+              "medium-sized cities"
+            ],
+            "optionsZh": [
+              "无可非议的城市",
+              "抢占头条的城市",
+              "不太知名的城市",
+              "中等规模的城市"
+            ],
+            "answer": "B",
+            "explanation": "原文首段把北京、上海和香港称为“headline-stealing cities”，即最吸引游客关注的城市。"
+          },
+          {
+            "question": "Which of the following statements about Suzhou is correct?",
+            "questionZh": "以下关于苏州的说法，哪一项是正确的？",
+            "options": [
+              "Suzhou is in the northern part of Jiangsu Province.",
+              "The largest and the most famous garden in Suzhou is the Garden of Cultivation.",
+              "The city has a population of less than 6 million people.",
+              "There are nine big gardens that are UNESCO world heritage sites."
+            ],
+            "optionsZh": [
+              "苏州位于江苏省北部。",
+              "苏州最大、最著名的园林是艺圃。",
+              "该市人口不到600万。",
+              "有九座大型园林被联合国教科文组织列为世界遗产。"
+            ],
+            "answer": "D",
+            "explanation": "原文第3段指出，苏州的历史园林中有九处被列为联合国教科文组织世界遗产。"
+          },
+          {
+            "question": "Which of the following is NOT one of the features of Suzhou’s old town?",
+            "questionZh": "以下哪一项不是苏州老城的特色？",
+            "options": [
+              "Modern buildings.",
+              "Beautiful gardens.",
+              "Tiny canal-side alleyways.",
+              "Elegantly arched stone bridges."
+            ],
+            "optionsZh": [
+              "现代建筑。",
+              "美丽的园林。",
+              "运河边狭窄的小巷。",
+              "造型优美的拱形石桥。"
+            ],
+            "answer": "A",
+            "explanation": "原文列举的老城特色包括运河边的窄巷、优美的拱桥和传统建筑俯瞰的美丽园林，不包括现代建筑。"
+          },
+          {
+            "question": "Lijiang ________.",
+            "questionZh": "丽江________。",
+            "options": [
+              "is on a plateau, 2,400 metres above sea level and features a big UNESCO world heritage city",
+              "is in southern Yunnan Province",
+              "is China’s biggest tourist attraction",
+              "has some traditions that can be experienced at the Impression Lijiang Show"
+            ],
+            "optionsZh": [
+              "位于海拔2,400米的高原上，并拥有一座被联合国教科文组织列为世界遗产的大城市",
+              "位于云南省南部",
+              "是中国最大的旅游景点",
+              "的一些传统可以在《印象丽江》演出中体验"
+            ],
+            "answer": "D",
+            "explanation": "原文第4段说明，纳西族、彝族和白族的传统可以在《印象丽江》演出中体验。"
+          },
+          {
+            "question": "Which of the following statements about Qingdao is true?",
+            "questionZh": "以下关于青岛的说法，哪一项是正确的？",
+            "options": [
+              "People are building many modern German style high-rises in Qingdao today.",
+              "The international beer festival every August is only for beer fans.",
+              "China’s best-known beer, Tsingtao, has a German origin.",
+              "Tsingtao Draft on the street in a plastic bag tastes better than that in bottles."
+            ],
+            "optionsZh": [
+              "如今，人们正在青岛建造许多德式现代高层建筑。",
+              "每年八月举办的国际啤酒节只面向啤酒爱好者。",
+              "中国最知名的啤酒——青岛啤酒，有着德国渊源。",
+              "街上用塑料袋装的青岛生啤比瓶装的更好喝。"
+            ],
+            "answer": "C",
+            "explanation": "原文第6段指出，青岛的著名啤酒厂由德国人建立，因此青岛啤酒具有德国渊源。"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "How I Met Gunter, the Best Taxi Driver in Vienna & Austria",
+        "questions": [
+          {
+            "question": "According to the passage, the author’s flight was delayed due to ________.",
+            "questionZh": "根据文章，作者的航班因________而延误。",
+            "options": [
+              "an emergency",
+              "a hurricane",
+              "a touchdown",
+              "the Student Agency Bus"
+            ],
+            "optionsZh": [
+              "一起紧急事件",
+              "一场飓风",
+              "一次着陆",
+              "Student Agency公司的巴士"
+            ],
+            "answer": "B",
+            "explanation": "原文第1段明确说明，作者的航班因飓风而延误。"
+          },
+          {
+            "question": "Why did the author decide to catch the bus though time was pressing?",
+            "questionZh": "尽管时间紧迫，作者为什么仍决定去赶巴士？",
+            "options": [
+              "He didn’t want to waste the ticket he had bought.",
+              "He had to arrive in Prague on that day.",
+              "He didn’t want to miss the bus after having missed two flights this year.",
+              "He was sure that he could catch the bus."
+            ],
+            "optionsZh": [
+              "他不想浪费已经买好的车票。",
+              "他必须在当天抵达布拉格。",
+              "今年已经错过两次航班，他不想再错过这趟巴士。",
+              "他确信自己能赶上巴士。"
+            ],
+            "answer": "C",
+            "explanation": "原文第2段说明，作者当年已经错过两次航班，因此不想再错过这次接驳巴士。"
+          },
+          {
+            "question": "Why did the author hop in a cab?",
+            "questionZh": "作者为什么跳上一辆出租车？",
+            "options": [
+              "He wanted to take a taxi to Prague.",
+              "He wanted to catch the bus at the next bus station.",
+              "He didn’t want to wait for 25 minutes.",
+              "He was in a bad mood."
+            ],
+            "optionsZh": [
+              "他想乘出租车去布拉格。",
+              "他想在下一个巴士站赶上那趟巴士。",
+              "他不想等25分钟。",
+              "他心情不好。"
+            ],
+            "answer": "B",
+            "explanation": "原文第3段指出，作者乘出租车是为了在巴士的下一站追上它。"
+          },
+          {
+            "question": "Why was the author not able to make the payment?",
+            "questionZh": "作者为什么无法付款？",
+            "options": [
+              "He could not get cash from the ATM with his bank card.",
+              "He didn’t want to pay Gunter.",
+              "The bus driver urged him to get on the bus quickly.",
+              "He planned to pay in a few days."
+            ],
+            "optionsZh": [
+              "他无法用银行卡从自动取款机取出现金。",
+              "他不想付钱给冈特。",
+              "巴士司机催他赶快上车。",
+              "他打算几天后再付款。"
+            ],
+            "answer": "A",
+            "explanation": "车载刷卡机不接受作者的银行卡，车站的自动取款机又发生故障，因此他无法取现付款。"
+          },
+          {
+            "question": "Why did the author give Gunter the €10 tips when they met again four days later?",
+            "questionZh": "四天后再次见面时，作者为什么给冈特10欧元小费？",
+            "options": [
+              "Gunter asked for the money as a late payment fee.",
+              "The author promised the money for Gunter to compensate for the inconvenience.",
+              "The author had no time to buy Gunter a beer.",
+              "Gunter restored the author’s faith in humanity."
+            ],
+            "optionsZh": [
+              "冈特索要这笔钱作为逾期付款费。",
+              "作者承诺给冈特这笔钱，以补偿给他带来的不便。",
+              "作者没有时间请冈特喝啤酒。",
+              "冈特让作者重拾了对人性的信心。"
+            ],
+            "answer": "B",
+            "explanation": "作者此前承诺多付10欧元以补偿给Gunter带来的麻烦，四天后见面时兑现了承诺。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 3,
+    "title": "China in the 21st Century",
+    "passages": [
+      {
+        "number": 1,
+        "title": "China’s Space Progress Benefits Us All",
+        "questions": [
+          {
+            "question": "How long will the three astronauts stay in the space station? And why were they sent there?",
+            "questionZh": "这三名宇航员将在空间站停留多久？他们被送往那里的目的是什么？",
+            "options": [
+              "They will be there for 6 months to repair the space station.",
+              "They were sent there to experiment if they could stay in the space station for two quarters.",
+              "They were sent there for half a year to make preparations for the full operation of the space station.",
+              "They will be there for 6 months to get another jewel for the crown."
+            ],
+            "optionsZh": [
+              "他们将在那里停留6个月，以维修空间站。",
+              "他们被送往那里，是为了试验他们能否在空间站停留两个季度。",
+              "他们被送往那里执行为期半年的任务，为空间站的全面运行做准备。",
+              "他们将在那里停留6个月，为皇冠再添一颗宝石。"
+            ],
+            "answer": "C",
+            "explanation": "原文说明三名宇航员将执行为期6个月的任务，为空间站全面运行作准备。"
+          },
+          {
+            "question": "In terms of China’s achievements in space recently, which of the following statements is true?",
+            "questionZh": "就中国最近在太空领域取得的成就而言，以下哪项说法是正确的？",
+            "options": [
+              "The final BeiDou satellite was launched successfully.",
+              "A robotic rover was successfully landed on Mars.",
+              "The Chang’e-5 probe landed on the dark side of the Moon successfully.",
+              "All of the above."
+            ],
+            "optionsZh": [
+              "最后一颗北斗卫星成功发射。",
+              "一辆机器人火星车成功在火星着陆。",
+              "嫦娥五号探测器成功在月球背面着陆。",
+              "以上都是。"
+            ],
+            "answer": "D",
+            "explanation": "按题目对原文所列北斗、火星车和嫦娥五号成就的综合设问，命题意图为D；但C关于嫦娥五号着陆月背的说法与原文不完全一致。"
+          },
+          {
+            "question": "What are China, NASA and the European Space Agency competing to achieve in the near future in Mars exploration?",
+            "questionZh": "在不久的将来，中国、美国国家航空航天局（NASA）和欧洲航天局将在火星探索方面竞相实现什么目标？",
+            "options": [
+              "Who can be the first to land people on Mars.",
+              "Who can be the first to get Martian rock samples back to Earth for analysis.",
+              "Who can be the first to use their own language on Mars.",
+              "Who can be the first to roam around the surface of Mars."
+            ],
+            "optionsZh": [
+              "看谁能率先实现载人登陆火星。",
+              "看谁能率先将火星岩石样本带回地球进行分析。",
+              "看谁能率先在火星上使用自己的语言。",
+              "看谁能率先在火星表面四处巡视。"
+            ],
+            "answer": "B",
+            "explanation": "原文把火星岩石样本带回地球分析列为近期目标，并指出欧空局和NASA也在推进同一任务。"
+          },
+          {
+            "question": "Why are China’s technical feats in space so important?",
+            "questionZh": "为什么中国在太空领域的技术壮举如此重要？",
+            "options": [
+              "They are vital for boosting economic gain.",
+              "They are essential for sharpening the cutting edge of frontier industries.",
+              "They are critical for enhancing international understanding.",
+              "Both A and B."
+            ],
+            "optionsZh": [
+              "它们对促进经济收益至关重要。",
+              "它们对增强前沿产业的领先优势必不可少。",
+              "它们对增进国际理解至关重要。",
+              "A和B都正确。"
+            ],
+            "answer": "D",
+            "explanation": "原文指出这些技术壮举既能促进经济收益，也能增强前沿产业的领先优势。"
+          },
+          {
+            "question": "The following products are made as a result of previous discoveries in the name of space exploration EXCEPT ________.",
+            "questionZh": "以下产品中，除了________，其他都是以往太空探索相关发现带来的成果。",
+            "options": [
+              "microwave oven",
+              "running trainers",
+              "MRI scanner",
+              "computer mouse"
+            ],
+            "optionsZh": [
+              "微波炉",
+              "跑鞋",
+              "磁共振成像扫描仪",
+              "电脑鼠标"
+            ],
+            "answer": "A",
+            "explanation": "原文列举的航天探索衍生成果包括核磁共振成像扫描仪、电脑鼠标和跑鞋，未提及微波炉。"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "China-EU Trade Cooperation: Closer and Greener",
+        "questions": [
+          {
+            "question": "The following statements are about the bilateral trade between China and the EU in the first four months of 2022 EXCEPT ________.",
+            "questionZh": "以下关于2022年前四个月中国与欧盟双边贸易的说法中，除了________，其他都正确。",
+            "options": [
+              "the bilateral trade between China and the EU has reached 1.73 trillion yuan",
+              "the bilateral trade between China and the EU rose 6.8% year on year",
+              "the bilateral trade between China and the EU took up 13.8% of China’s foreign trade during the period",
+              "the bilateral trade between China and the EU was in a tough situation"
+            ],
+            "optionsZh": [
+              "中欧双边贸易额达到1.73万亿元人民币",
+              "中欧双边贸易额同比增长6.8%",
+              "中欧双边贸易额占同期中国外贸总额的13.8%",
+              "中欧双边贸易处境艰难"
+            ],
+            "answer": "D",
+            "explanation": "原文用贸易额、同比增幅和占中国外贸比重说明中欧贸易增长，并未说双边贸易处境艰难。"
+          },
+          {
+            "question": "What are the bases of the sound foundations for bilateral trade between China and the EU?",
+            "questionZh": "中国与欧盟双边贸易的良好基础建立在哪些方面？",
+            "options": [
+              "The bilateral trade cooperation between China and the EU plays an important role in global stability.",
+              "The two economies are complementary in terms of economic structure and developing stage.",
+              "China and the EU have made strides in establishing cooperation mechanisms through high-level exchanges.",
+              "All of the above."
+            ],
+            "optionsZh": [
+              "中欧双边贸易合作在全球稳定中发挥着重要作用。",
+              "两大经济体在经济结构和发展阶段方面具有互补性。",
+              "中国和欧盟通过高层交流，在建立合作机制方面取得了进展。",
+              "以上都是。"
+            ],
+            "answer": "D",
+            "explanation": "原文从维护全球稳定、经济结构与发展阶段互补、建立合作机制三方面说明中欧贸易的良好基础。"
+          },
+          {
+            "question": "According to the passage, which of the following is NOT included in the first GI list?",
+            "questionZh": "根据文章，以下哪一项未列入首批地理标志（GI）清单？",
+            "options": [
+              "Sea food.",
+              "Tea.",
+              "Farm produce.",
+              "Liquor."
+            ],
+            "optionsZh": [
+              "海产品。",
+              "茶叶。",
+              "农产品。",
+              "酒类。"
+            ],
+            "answer": "A",
+            "explanation": "首批地理标志清单涉及酒类、茶、食品和农产品，未单独列出海产品。"
+          },
+          {
+            "question": "Which of the following has seen the fastest growth in China-EU trade since the agreement on GIs between both sides came into effect?",
+            "questionZh": "自双方地理标志协议生效以来，以下哪一项在中欧贸易中增长最快？",
+            "options": [
+              "Cheese and milk.",
+              "Apple.",
+              "Beer.",
+              "Tea."
+            ],
+            "optionsZh": [
+              "奶酪和牛奶。",
+              "苹果。",
+              "啤酒。",
+              "茶叶。"
+            ],
+            "answer": "B",
+            "explanation": "原文所列同比增幅中，苹果为69%，高于茶的54%、奶酪和牛奶的56%以及啤酒的21%。"
+          },
+          {
+            "question": "According to Zhang, to promote low-carbon development and green energy, it is highly possible for China and the EU to further strengthen their partnership in ________.",
+            "questionZh": "张认为，为促进低碳发展和绿色能源，中国与欧盟极有可能在________领域进一步加强合作。",
+            "options": [
+              "tidal power",
+              "biomass energy",
+              "solar and wind power",
+              "geothermal energy"
+            ],
+            "optionsZh": [
+              "潮汐能",
+              "生物质能",
+              "太阳能和风能",
+              "地热能"
+            ],
+            "answer": "C",
+            "explanation": "张建平认为能源危机将推动欧盟加快使用可再生能源，从而促进中欧在太阳能和风能方面的合作。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 4,
+    "title": "Smart City",
+    "passages": [
+      {
+        "number": 1,
+        "title": "Boundless Benefits: Building Smarter Cities for Better Lives",
+        "questions": [
+          {
+            "question": "What kind of services are residents and businesses expecting from city managers and administrators in today’s increasingly digital world?",
+            "questionZh": "在当今日益数字化的世界中，居民和企业期望城市管理者和行政管理人员提供什么样的服务？",
+            "options": [
+              "Quick and fast.",
+              "User-friendly and effective.",
+              "Cost-efficient.",
+              "All of the above."
+            ],
+            "optionsZh": [
+              "快捷迅速。",
+              "易用且有效。",
+              "具有成本效益。",
+              "以上都是。"
+            ],
+            "answer": "D",
+            "explanation": "原文指出居民和企业期待快捷、易用、高效且兼具成本效益的服务，前三项均符合。"
+          },
+          {
+            "question": "Residents, businesses and government agencies in smart cities enjoy many valuable benefits EXCEPT ________.",
+            "questionZh": "智慧城市的居民、企业和政府机构可享有许多宝贵益处，但不包括________。",
+            "options": [
+              "free public transportation",
+              "enhanced safety",
+              "stronger economic growth",
+              "lower carbon emissions"
+            ],
+            "optionsZh": [
+              "免费公共交通",
+              "更高的安全性",
+              "更强劲的经济增长",
+              "更低的碳排放"
+            ],
+            "answer": "A",
+            "explanation": "原文提到的是更便利的公共交通，而非免费公共交通，其余三项均为智慧城市带来的益处。"
+          },
+          {
+            "question": "Which of the following can innovative technologies NOT do for smart cities?",
+            "questionZh": "以下哪一项是创新技术无法为智慧城市做到的？",
+            "options": [
+              "Deliver better services.",
+              "Improve quality of life.",
+              "Fuel economic growth.",
+              "Eliminate crimes."
+            ],
+            "optionsZh": [
+              "提供更优质的服务。",
+              "提高生活质量。",
+              "推动经济增长。",
+              "消除犯罪。"
+            ],
+            "answer": "D",
+            "explanation": "原文列举了改善生活、优化服务和促进经济增长等技术作用，但没有声称技术能彻底消除犯罪。"
+          },
+          {
+            "question": "Modern digital infrastructure in smart cities can enable government organizations to do many things EXCEPT ________.",
+            "questionZh": "智慧城市的现代化数字基础设施能使政府组织开展多项工作，但不包括________。",
+            "options": [
+              "sharing personal data",
+              "increasing productivity",
+              "enhancing citizen services",
+              "empowering employees"
+            ],
+            "optionsZh": [
+              "共享个人数据",
+              "提高生产率",
+              "改善公民服务",
+              "为员工赋能"
+            ],
+            "answer": "A",
+            "explanation": "原文支持共享开放数据、提高生产率、改善公众服务和赋能员工，并未允许共享个人数据。"
+          },
+          {
+            "question": "Why are businesses drawn to modern municipalities?",
+            "questionZh": "为什么企业会被现代化城市吸引？",
+            "options": [
+              "Because they provide larger pools of potential customers and employees.",
+              "Because they deliver better communication networks, enhanced mobility and reliable infrastructure.",
+              "Because they provide access to valuable customer data and insights.",
+              "All of the above."
+            ],
+            "optionsZh": [
+              "因为它们拥有更丰富的潜在客户和员工资源。",
+              "因为它们提供更好的通信网络、更便捷的出行和可靠的基础设施。",
+              "因为它们可以提供宝贵的客户数据和洞察。",
+              "以上都是。"
+            ],
+            "answer": "D",
+            "explanation": "原文将通信网络、出行与基础设施、潜在客户和员工资源以及客户数据洞察都列为吸引企业的因素。"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Smart City Solutions Reduce Time Wasted in Traffic and CO₂ Emissions",
+        "questions": [
+          {
+            "question": "How can Danish local and regional governments reduce traffic and climate challenges in a fast way?",
+            "questionZh": "丹麦地方和区域政府如何快速缓解交通和气候问题带来的挑战？",
+            "options": [
+              "By building more roads, using clean energy.",
+              "By implementing strict laws to regulate traffic and climate problems.",
+              "By working together with suppliers and using smart city technologies and data.",
+              "By cooperating with international communities."
+            ],
+            "optionsZh": [
+              "通过修建更多道路、使用清洁能源。",
+              "通过实施严格的法律来管控交通和气候问题。",
+              "通过与供应商合作，并利用智慧城市技术和数据。",
+              "通过与国际社会合作。"
+            ],
+            "answer": "C",
+            "explanation": "原文明确说明丹麦地方和区域政府与供应商合作，利用智慧城市技术和数据快速应对交通与气候问题。"
+          },
+          {
+            "question": "Which of the following words is most appropriate to describe the change brought to the morning peak hour traffic congestion in Vallensbak?",
+            "questionZh": "以下哪个词最适合描述 Vallensbak 早高峰交通拥堵状况发生的变化？",
+            "options": [
+              "Dramatic.",
+              "Marginal.",
+              "Revolutionary.",
+              "Modest."
+            ],
+            "optionsZh": [
+              "显著的。",
+              "微不足道的。",
+              "革命性的。",
+              "幅度不大的。"
+            ],
+            "answer": "A",
+            "explanation": "该项目仅四个月便显著缓解交通拥堵，因此用 dramatic 描述这种变化最贴切。"
+          },
+          {
+            "question": "If the Vallensbak project results were applied to all traffic light crossings in Denmark, what benefits would it bring?",
+            "questionZh": "如果将 Vallensbak 项目的成果应用到丹麦所有设有交通信号灯的路口，会带来哪些益处？",
+            "options": [
+              "Saving EUR 700 million annually.",
+              "Reducing CO₂ emissions by more than 5,000 tons.",
+              "Reducing the amount of time citizens sit in traffic by 16 million hours.",
+              "All of the above."
+            ],
+            "optionsZh": [
+              "每年节省7亿欧元。",
+              "使二氧化碳排放量减少5000多吨。",
+              "将公民在交通拥堵中耗费的时间减少1600万小时。",
+              "以上都是。"
+            ],
+            "answer": "D",
+            "explanation": "全国推广后预计每年节省7亿欧元、减少1,600万小时拥堵时间，并减排5,256吨二氧化碳，三项均正确。"
+          },
+          {
+            "question": "Which of the following statements is NOT true about Gate 21?",
+            "questionZh": "关于 Gate 21，以下哪项说法不正确？",
+            "options": [
+              "Gate 21 helps with the procurement of the project and finding relevant suppliers.",
+              "Members of Gate 21 include regional and local government, companies and research institutes in Greater Copenhagen.",
+              "Gate 21 is largely controlled by regional and local government of Greater Copenhagen.",
+              "The mission of Gate 21 is to accelerate the green transition and growth."
+            ],
+            "optionsZh": [
+              "Gate 21 协助开展项目采购并寻找相关供应商。",
+              "Gate 21 的成员包括大哥本哈根地区的区域和地方政府、企业及研究机构。",
+              "Gate 21 主要由大哥本哈根地区的区域和地方政府控制。",
+              "Gate 21 的使命是加快绿色转型和增长。"
+            ],
+            "answer": "C",
+            "explanation": "原文仅称Gate 21由地方政府、企业和研究机构合作组成，并未说它主要由大哥本哈根地区政府控制。"
+          },
+          {
+            "question": "What are the benefits for a company to go into partnership with Gate 21?",
+            "questionZh": "企业与 Gate 21 建立合作关系有哪些益处？",
+            "options": [
+              "To get the opportunity to be known by more potential clients.",
+              "To be able to promote the things the company intends.",
+              "To be able to demonstrate a good case.",
+              "All of the above."
+            ],
+            "optionsZh": [
+              "有机会为更多潜在客户所知。",
+              "能够推广公司希望推广的内容。",
+              "能够展示一个成功的案例。",
+              "以上都是。"
+            ],
+            "answer": "D",
+            "explanation": "企业能借此推广自身理念、接触更多潜在客户并展示成功案例，三项均是合作收益。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 5,
+    "title": "Animation",
+    "passages": [
+      {
+        "number": 1,
+        "title": "Stephen Hillenburg, Creator of “SpongeBob”",
+        "questions": [
+          {
+            "question": "What made Hillenberg study marine life in college?",
+            "questionZh": "是什么促使海伦伯格在大学里研究海洋生物？",
+            "options": [
+              "Because he loved Oklahoman sea life.",
+              "Because he was SpongeBob SquarePants.",
+              "Because he was interested in documentary films.",
+              "Because he himself enjoyed snorkeling."
+            ],
+            "optionsZh": [
+              "因为他喜爱俄克拉荷马州的海洋生物。",
+              "因为他是海绵宝宝。",
+              "因为他对纪录片感兴趣。",
+              "因为他本人喜欢浮潜。"
+            ],
+            "answer": "D",
+            "explanation": "原文将Hillenburg研究海洋生物与他本人喜爱潜泳直接联系起来，而C所说的一般纪录片兴趣过于宽泛。"
+          },
+          {
+            "question": "How was the character SpongeBob created? Please choose the right order. ① Hillenberg imagined a sweet, childlike animated creature in the sea. ② Hillenberg enrolled at the California Institute of the Arts. ③ Hillenberg remembered his students’ fondness for crabs and starfish. ④ Hillenberg landed his first gig with Nickelodeon. ⑤ Nickelodeon accepted Hillenberg’s concept and invented SpongeBob. ⑥ Hillenburg was eager to combine his two loves.",
+            "questionZh": "海绵宝宝这一角色是如何创作出来的？请选择正确的顺序。① 海伦伯格想象出一个生活在海里的、可爱而天真的动画生物。② 海伦伯格进入加州艺术学院学习。③ 海伦伯格想起他的学生们对螃蟹和海星的喜爱。④ 海伦伯格在尼克国际儿童频道获得了第一份工作。⑤ 尼克国际儿童频道接受了海伦伯格的构想，并创造出了海绵宝宝。⑥ 海伦伯格渴望把他的两项爱好结合起来。",
+            "options": [
+              "②-④-⑥-③-①-⑤",
+              "⑥-①-③-⑤-②-④",
+              "①-②-⑤-④-③-⑥",
+              "⑤-③-④-①-⑥-②"
+            ],
+            "optionsZh": [
+              "②-④-⑥-③-①-⑤",
+              "⑥-①-③-⑤-②-④",
+              "①-②-⑤-④-③-⑥",
+              "⑤-③-④-①-⑥-②"
+            ],
+            "answer": "A",
+            "explanation": "他先入读加州艺术学院并进入Nickelodeon，随后想结合两种热爱，回忆学生的兴趣、构思角色，最后由公司接受创意。"
+          },
+          {
+            "question": "What was SpongeBob like?",
+            "questionZh": "海绵宝宝是什么样的？",
+            "options": [
+              "SpongeBob is a yellow sponge with hairless legs and arms, big blue eyes.",
+              "SpongeBob is a vivacious, responsible and trustworthy character.",
+              "Despite the obstacles he faces, SpongeBob maintains an innocent attitude, joy and zest for life.",
+              "SpongeBob has a perpetual smile and two upper teeth that are somewhat crooked."
+            ],
+            "optionsZh": [
+              "海绵宝宝是一块黄色的海绵，胳膊和腿上无毛，长着一双蓝色的大眼睛。",
+              "海绵宝宝是一个充满活力、有责任心且值得信赖的角色。",
+              "尽管面临重重障碍，海绵宝宝始终保持着天真的心态、快乐的心情和对生活的热忱。",
+              "海绵宝宝总是面带微笑，上排有两颗略微歪斜的牙齿。"
+            ],
+            "answer": "C",
+            "explanation": "原文强调海绵宝宝尽管遭遇他人制造的障碍，仍始终保持天真、快乐和对生活的热忱。"
+          },
+          {
+            "question": "What accomplishments has SpongeBob SquarePants achieved?",
+            "questionZh": "《海绵宝宝》取得过哪些成就？",
+            "options": [
+              "A celebrity, as well as kids, enjoyed the humor.",
+              "It won the 2012 Television Critics Association Award for Best Children’s Program.",
+              "It was nominated for Emmy Awards for Outstanding Animated Program for one time.",
+              "The 2004 movie was a big hit."
+            ],
+            "optionsZh": [
+              "一位名人和孩子们都喜欢其中的幽默。",
+              "它获得了2012年电视评论家协会奖最佳儿童节目奖。",
+              "它曾获得一次艾美奖最佳动画节目奖提名。",
+              "2004年的电影大获成功。"
+            ],
+            "answer": "D",
+            "explanation": "原文明确说2004年的电影大获成功；所获奖项是2002年，艾美奖提名也不是仅一次。"
+          },
+          {
+            "question": "How do people feel about SpongeBob?",
+            "questionZh": "人们如何看待海绵宝宝？",
+            "options": [
+              "There has never been a cartoon character as cute and funny as him since the turn of the millennium.",
+              "No matter what happens to him or what his dysfunctional neighbors do, he has an indomitable joy for life.",
+              "He is a funny sponge on a funny show, which caters to sailors and others who appreciate nautical nonsense.",
+              "Apparently, most people find that he is annoying."
+            ],
+            "optionsZh": [
+              "自千禧年之交以来，从来没有哪个卡通人物像他这样可爱、滑稽。",
+              "无论他遭遇什么，或他那些不正常的邻居做了什么，他对生活的乐观热情都始终不可摧毁。",
+              "他是一档滑稽节目中一块滑稽的海绵，迎合了水手以及其他喜欢海洋式无厘头幽默的人。",
+              "显然，大多数人觉得他很烦人。"
+            ],
+            "answer": "A",
+            "explanation": "原文说多数人认为海绵宝宝是新千年最可爱、最滑稽的卡通人物，只有少数人觉得它烦人。"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Early Animation",
+        "questions": [
+          {
+            "question": "We can infer the meaning of the underlined words “optical illusion” in the first paragraph is ________.",
+            "questionZh": "我们可以推断，第一段中画线词组“optical illusion”的意思是________。",
+            "options": [
+              "something that tricks your eyes",
+              "something that is what you really see",
+              "something that tricks your ears",
+              "something that is what you really hear"
+            ],
+            "optionsZh": [
+              "某种欺骗你眼睛的事物",
+              "某种你真正看到的事物",
+              "某种欺骗你耳朵的事物",
+              "某种你真正听到的事物"
+            ],
+            "answer": "A",
+            "explanation": "动画利用连续图像和视觉暂留让眼睛产生运动感，因此optical illusion指眼睛受到错觉的欺骗。"
+          },
+          {
+            "question": "Which of the following descriptions is true about the early examples of animation?",
+            "questionZh": "关于早期的动画实例，下列哪项描述是正确的？",
+            "options": [
+              "The Paleolithic cave paintings are early animation.",
+              "China invented popular animation devices 1,800 years ago.",
+              "The advent of cinematography has boosted the development of animation greatly.",
+              "Cartoons became the production of animated short films in the 1910s."
+            ],
+            "optionsZh": [
+              "旧石器时代的洞穴壁画是早期动画。",
+              "中国在1800年前发明了广受欢迎的动画装置。",
+              "电影摄影术的出现极大地推动了动画的发展。",
+              "20世纪10年代，卡通成为动画短片的制作形式。"
+            ],
+            "answer": "C",
+            "explanation": "早期装置虽能呈现连续图画，但直到电影制片术出现，动画才真正取得显著发展。"
+          },
+          {
+            "question": "What do we know about traditional animation?",
+            "questionZh": "关于传统动画，我们知道什么？",
+            "options": [
+              "Traditional animation composed of individual frames of drawings on paper.",
+              "Traditional animation composed of individual frames of paintings on paper.",
+              "To create the illusion of movement, each frame differs a lot from the one before it.",
+              "To create the illusion of movement, each drawing is filled with different color paintings."
+            ],
+            "optionsZh": [
+              "传统动画由一帧帧纸上的绘图组成。",
+              "传统动画由一帧帧纸上的绘画组成。",
+              "为了营造运动的错觉，每一帧都与前一帧有很大不同。",
+              "为了营造运动的错觉，每幅图画都填涂了不同的颜色。"
+            ],
+            "answer": "A",
+            "explanation": "传统动画的画面源自纸上绘图，再逐帧拍摄，且相邻图画仅略有差异，因此A最符合原文。"
+          },
+          {
+            "question": "Full animation refers to ________.",
+            "questionZh": "全动画指的是________。",
+            "options": [
+              "the use of less detailed and/or more stylized drawings and methods of movement",
+              "regularly use detailed drawings and plausible movement to produce animated films",
+              "a method of stylized artistic expression",
+              "the more “cartoony” styles of those produced by the Warner Bros. specifically"
+            ],
+            "optionsZh": [
+              "使用细节较少和/或风格化程度更高的图画及运动方式",
+              "通常使用细致的绘图和可信的动作来制作动画电影",
+              "一种风格化的艺术表现方法",
+              "特指华纳兄弟公司制作的那些更具“卡通感”的风格"
+            ],
+            "answer": "B",
+            "explanation": "全动画指制作高质量传统动画的过程，通常采用细致的绘图和可信的动作。"
+          },
+          {
+            "question": "Which of the following statements is NOT true about the development of animation?",
+            "questionZh": "关于动画的发展，下列哪项说法不正确？",
+            "options": [
+              "Rotoscoping is a technique where animators trace live-action movement, frame by frame.",
+              "Live-action animation combines hand-drawn characters into live action shots.",
+              "Yellow Submarine (the UK, 1968) is a style of limited animation.",
+              "Live-action animation is the final stage of the development of animation."
+            ],
+            "optionsZh": [
+              "转描是一种动画师逐帧描摹真人动作的技术。",
+              "真人动画将手绘角色融入真人实拍镜头中。",
+              "《黄色潜水艇》（英国，1968年）属于有限动画风格。",
+              "真人动画是动画发展的最终阶段。"
+            ],
+            "answer": "D",
+            "explanation": "原文介绍了真人动画结合技术，却没有把它称为动画发展的最终阶段，其余三项均有明确依据。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 6,
+    "title": "Charity",
+    "passages": [
+      {
+        "number": 1,
+        "title": "Listen to Your Heart and Give",
+        "questions": [
+          {
+            "question": "The author tried to avoid meeting the woman's eyes in that",
+            "questionZh": "作者试图避开那位妇女的目光，是因为________。",
+            "options": [
+              "the author was at a busy crossing",
+              "the woman was a beggar with an infant",
+              "the infant was especially lovely",
+              "the infant needed help badly"
+            ],
+            "optionsZh": [
+              "作者当时在一个繁忙的十字路口",
+              "那位妇女是一个带着婴儿的乞丐",
+              "那个婴儿特别可爱",
+              "那个婴儿急需帮助"
+            ],
+            "answer": "D",
+            "explanation": "第3段写婴儿在烈日下显得病痛而虚弱，说明孩子急需帮助，因此作者试图避开妇女的视线。"
+          },
+          {
+            "question": "Josh asked a pile of questions because",
+            "questionZh": "乔希问了一连串问题，是因为________。",
+            "options": [
+              "he had learnt to speak full sentences",
+              "he was expressing his curiosity",
+              "he was expressing his astonishment",
+              "he was expressing his opinions on poverty"
+            ],
+            "optionsZh": [
+              "他已经学会了说完整的句子",
+              "他在表达自己的好奇心",
+              "他在表达自己的惊讶",
+              "他在表达自己对贫困的看法"
+            ],
+            "answer": "C",
+            "explanation": "第7段明确说，这是Josh第一次表达对世界为何如此的惊讶，故选C。"
+          },
+          {
+            "question": "The author cited an example of an old man to illustrate that",
+            "questionZh": "作者举了一位老人的例子，是为了说明________。",
+            "options": [
+              "the person gave the old man one rupee and was a little mean",
+              "the person gave the old man one rupee, but received praise in return",
+              "the person gave the old man one rupee, but was really generous",
+              "the person gave the old man one rupee, but we could give much more"
+            ],
+            "optionsZh": [
+              "那个人给了老人一卢比，而且有点吝啬",
+              "那个人给了老人一卢比，但作为回报得到了赞扬",
+              "那个人给了老人一卢比，但他实际上非常慷慨",
+              "那个人给了老人一卢比，但我们本可以给予更多"
+            ],
+            "answer": "C",
+            "explanation": "第8段强调此人尽其所能地分享，而其他路人什么都没做，说明他的行为实际上体现了慷慨。"
+          },
+          {
+            "question": "Which of the following statements is true?",
+            "questionZh": "下列哪项说法是正确的？",
+            "options": [
+              "The woman's child looked ill and exhausted.",
+              "The author drove past without giving the woman any money.",
+              "The story happened on one hot Indian summer afternoon.",
+              "Many who ran non-profit institutions lived comfortably and stably."
+            ],
+            "optionsZh": [
+              "那位妇女的孩子看起来病恹恹的，而且筋疲力尽。",
+              "作者开车经过，没有给那位妇女任何钱。",
+              "这个故事发生在印度一个炎热的夏日午后。",
+              "许多经营非营利机构的人过着舒适而稳定的生活。"
+            ],
+            "answer": "A",
+            "explanation": "第3段的“looked sick and drained”与A项的“ill and exhausted”对应；作者给了钱，且文中说非营利机构工作者大多选择了较不舒适、稳定的生活。"
+          },
+          {
+            "question": "From the passage, the author implied that",
+            "questionZh": "从文章中可以看出，作者暗示________。",
+            "options": [
+              "wealthy people are usually generous",
+              "poor people are usually generous",
+              "wealthy people have less to worry about giving",
+              "poor people have less to worry about giving"
+            ],
+            "optionsZh": [
+              "富人通常很慷慨",
+              "穷人通常很慷慨",
+              "富人在捐赠时顾虑较少",
+              "穷人在捐赠时顾虑较少"
+            ],
+            "answer": "D",
+            "explanation": "第10至12段将生活优渥者对捐赠的顾虑与贫穷者不多考虑便给予作对比，说明后者捐赠时顾虑较少。"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "A Social Network Built for Donating Aims to Fix Slacktivism",
+        "questions": [
+          {
+            "question": "Why do Facebook likes and other shows of solidarity translate into \"slacktivism\"?",
+            "questionZh": "为什么Facebook上的点赞和其他声援行为会演变成“懒人行动主义”？",
+            "options": [
+              "Because it is a practical means of support.",
+              "Because it is another means of solidarity.",
+              "Because it translates into donations and reduces charitable giving.",
+              "Because it is a \"feel-good\" measure with little or no practical effect."
+            ],
+            "optionsZh": [
+              "因为这是一种实际的支持方式。",
+              "因为这是另一种声援方式。",
+              "因为它会转化为捐款，并减少慈善捐赠。",
+              "因为这是一种“让人感觉良好”的做法，却几乎或完全没有实际效果。"
+            ],
+            "answer": "D",
+            "explanation": "第2段指出点赞等声援不会转化为实际支持，甚至可能减少慈善捐赠，属于缺少实际效果的“懒人行动主义”。"
+          },
+          {
+            "question": "What makes Horyou special from other social networks?",
+            "questionZh": "Horyou与其他社交网络相比有何独特之处？",
+            "options": [
+              "Horyou connects artists and non-profit organizations with potential supporters.",
+              "Horyou is among the first social networks to have its own currency.",
+              "Horyou devised a digital currency called SpotLight.",
+              "Horyou merges a \"like\" with a micropayment."
+            ],
+            "optionsZh": [
+              "Horyou把艺术家和非营利组织与潜在支持者联系起来。",
+              "Horyou是首批拥有自己货币的社交网络之一。",
+              "Horyou设计了一种名为SpotLight的数字货币。",
+              "Horyou将“点赞”与微支付结合在一起。"
+            ],
+            "answer": "D",
+            "explanation": "第5段明确说SpotLight把“点赞”和微支付结合起来，这是Horyou的特色。"
+          },
+          {
+            "question": "The following ways are what Horyou uses to decide the distribution of money among its members EXCEPT",
+            "questionZh": "下列哪项不是Horyou用来决定资金在其成员之间分配的方式？",
+            "options": [
+              "factors like popularity, activity and contribution to the community",
+              "a proprietary algorithm to decide who gets what",
+              "building and contribution to the site",
+              "giving digital currency to other individuals"
+            ],
+            "optionsZh": [
+              "人气、活跃度和对社区的贡献等因素",
+              "用专有算法决定谁得到多少",
+              "对网站的建设和贡献",
+              "向其他人赠送数字货币"
+            ],
+            "answer": "D",
+            "explanation": "第7至8段提到专有算法、人气、活跃度、社区贡献及网站建设贡献；第8段强调“获得”他人的SpotLight，而不是“给予”他人。"
+          },
+          {
+            "question": "What are the problems of Horyou's algorithm?",
+            "questionZh": "Horyou的算法存在哪些问题？",
+            "options": [
+              "It redistributes the income of high-earners and low-earners.",
+              "It helps criminals to turn virtual currencies into cash.",
+              "It enables individuals to buy and sell different digital currencies.",
+              "All of the above."
+            ],
+            "optionsZh": [
+              "它会重新分配高收入者和低收入者的收入。",
+              "它帮助犯罪分子将虚拟货币兑换成现金。",
+              "它使个人能够买卖不同的数字货币。",
+              "以上皆是。"
+            ],
+            "answer": "D",
+            "explanation": "第9至10段围绕收入再分配、洗钱风险以及跨币种买卖SpotLight所带来的问题展开，因此选“以上皆是”。"
+          },
+          {
+            "question": "The author thinks that the problems which Horyou is faced with are",
+            "questionZh": "作者认为Horyou所面临的问题是________。",
+            "options": [
+              "soluble",
+              "inevitable",
+              "queer",
+              "uncommon"
+            ],
+            "optionsZh": [
+              "可以解决的",
+              "不可避免的",
+              "古怪的",
+              "不常见的"
+            ],
+            "answer": "B",
+            "explanation": "末段说Horyou的问题就是资本主义的问题，而资本主义是“我们现有的制度”，意在说明这些问题难以避免。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 7,
+    "title": "Pop Culture",
+    "passages": [
+      {
+        "number": 1,
+        "title": "Heritage: Key Support to Continue",
+        "questions": [
+          {
+            "question": "What is the purpose of the Alliance for Cultural Heritage in Asia (ACHA), as stated in the passage?",
+            "questionZh": "根据文章，亚洲文化遗产保护联盟（ACHA）的宗旨是什么？",
+            "options": [
+              "To promote urban development and mutual understanding among people.",
+              "To preserve Asia's rich cultural heritage and deepen ties with other worldwide countries.",
+              "To establish a network for dialogue and collaboration among the world's civilizations.",
+              "To facilitate development of heritage sites, disaster prevention and mitigation work."
+            ],
+            "optionsZh": [
+              "促进城市发展和人民之间的相互理解。",
+              "保护亚洲丰富的文化遗产，并深化与世界其他国家的联系。",
+              "建立一个世界文明对话与合作的网络。",
+              "促进遗产地开发以及防灾减灾工作。"
+            ],
+            "answer": "C",
+            "explanation": "文章明确把建立世界文明对话与协作网络列为合作目标，B项则把原文的亚洲国家误写成了世界各国的合作范围。"
+          },
+          {
+            "question": "Which of the following is NOT mentioned as an area of collaboration among ACHA member states?",
+            "questionZh": "以下哪一项不是文中提到的亚洲文化遗产保护联盟成员国之间的合作领域？",
+            "options": [
+              "Museum exhibitions.",
+              "Urban and rural heritage conservation.",
+              "Joint archaeological excavation.",
+              "Training young amateurs."
+            ],
+            "optionsZh": [
+              "博物馆展览。",
+              "城乡遗产保护。",
+              "联合考古发掘。",
+              "培训青年业余爱好者。"
+            ],
+            "answer": "D",
+            "explanation": "文中列举的合作包括城乡遗产保护、联合考古、博物馆展览和培训青年专业人员，并未提及培训青年业余爱好者。"
+          },
+          {
+            "question": "How many joint archaeological projects has China been involved in across Asia?",
+            "questionZh": "中国在亚洲参与了多少个联合考古项目？",
+            "options": [
+              "19 projects in 33 countries.",
+              "33 projects in 19 countries.",
+              "11 projects in 22 countries.",
+              "22 projects in 11 countries."
+            ],
+            "optionsZh": [
+              "在33个国家开展的19个项目。",
+              "在19个国家开展的33个项目。",
+              "在22个国家开展的11个项目。",
+              "在11个国家开展的22个项目。"
+            ],
+            "answer": "B",
+            "explanation": "原文给出的数据是中国参与了分布在19个亚洲国家的33个联合考古项目。"
+          },
+          {
+            "question": "What is the main objective of the Silk Road Collaborative Research Center for Archaeology?",
+            "questionZh": "丝绸之路考古合作研究中心的主要目标是什么？",
+            "options": [
+              "To improve expertise in archaeology among ACHA member states.",
+              "To facilitate joint archaeological excavation work and provide exchanges and training.",
+              "To raise funds for academic studies, restoration work, exhibitions and media communication.",
+              "To collaborate with the International Alliance for the Protection of Heritage in Conflict Areas."
+            ],
+            "optionsZh": [
+              "提高亚洲文化遗产保护联盟成员国的考古专业水平。",
+              "促进联合考古发掘工作，并提供交流与培训。",
+              "为学术研究、修复工作、展览和媒体传播筹集资金。",
+              "与冲突地区遗产保护国际联盟开展合作。"
+            ],
+            "answer": "B",
+            "explanation": "该中心的主要职能是促进联合考古发掘合作，并开展国家间的交流与培训，提升专业能力是其进一步目的。"
+          },
+          {
+            "question": "Which of the following statements is true about the Asian Fund for Cultural Heritage Conservation?",
+            "questionZh": "关于亚洲文化遗产保护基金，以下哪项表述正确？",
+            "options": [
+              "It is exclusively funded by enterprises and foundations in China.",
+              "It is open to applications from organizations and individuals across Asia.",
+              "Its governing board is chaired by Kong Vireak, Cambodia's undersecretary of state for culture and fine arts.",
+              "Its primary purpose is to raise funds for joint archaeological projects among ACHA member states."
+            ],
+            "optionsZh": [
+              "该基金完全由中国的企业和基金会资助。",
+              "该基金接受亚洲各地组织和个人的申请。",
+              "其理事会由柬埔寨文化艺术部副国务秘书孔维雷克（Kong Vireak）担任主席。",
+              "其主要目的是为亚洲文化遗产保护联盟成员国之间的联合考古项目筹集资金。"
+            ],
+            "answer": "B",
+            "explanation": "文章说明该基金面向亚洲各地的组织和个人开放申请，而且其他成员国也会参与筹资。"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Kite Fighting",
+        "questions": [
+          {
+            "question": "What were the responsibilities of a kite fighter?",
+            "questionZh": "斗风筝选手的职责是什么？",
+            "options": [
+              "Jerking and tugging on their lines.",
+              "Squinting up to the sky.",
+              "Gaining position to cut the opponent's line.",
+              "Holding the spool and feeding the line."
+            ],
+            "optionsZh": [
+              "猛拽、拉扯风筝线。",
+              "眯着眼睛仰望天空。",
+              "抢占有利位置，以割断对手的风筝线。",
+              "握住线轴并放线。"
+            ],
+            "answer": "C",
+            "explanation": "牵拉风筝线和仰望天空都是辅助动作，比赛的核心任务是抢占有利位置以切断对手的风筝线，握线轴和放线则属于助手。"
+          },
+          {
+            "question": "What were the rules and regulations of kite fighting in Afghanistan?",
+            "questionZh": "阿富汗斗风筝有哪些规则和规定？",
+            "options": [
+              "Playing in a boxed area.",
+              "Standing at a right angle to the wind.",
+              "Making your glass string from aluminum.",
+              "Kite flying and cutting your opponents."
+            ],
+            "optionsZh": [
+              "在围定的场地内比赛。",
+              "站在与风向成直角的位置。",
+              "用铝制作玻璃风筝线。",
+              "放飞风筝并割断对手的风筝线。"
+            ],
+            "answer": "D",
+            "explanation": "阿富汗斗风筝强调没有额外规则，参赛者只需放飞自己的风筝并设法切断对手的风筝。"
+          },
+          {
+            "question": "Why was it that the real fun was when a kite was cut?",
+            "questionZh": "为什么说风筝线被割断时，真正的乐趣才开始？",
+            "options": [
+              "Because the chasing for a falling kite began at that point.",
+              "Because the chasing for a falling kite was pretty fierce.",
+              "Because the streets were crowded with kite runners pushing past each other.",
+              "Because kite runners wouldn't lose their kites once they had them."
+            ],
+            "optionsZh": [
+              "因为人们从那时起开始追逐坠落的风筝。",
+              "因为追逐坠落风筝的过程非常激烈。",
+              "因为街道上挤满了互相推挤着向前跑的追风筝者。",
+              "因为追风筝者一旦拿到风筝，就不会再失去它们。"
+            ],
+            "answer": "A",
+            "explanation": "风筝线被切断后，追风筝者便开始追逐随风飘落的风筝，真正的乐趣也由此开始。"
+          },
+          {
+            "question": "What was the real prize for a kite runner?",
+            "questionZh": "对追风筝者来说，真正的奖品是什么？",
+            "options": [
+              "The final two kites in the clear sky.",
+              "The ideal position to give him a head start.",
+              "The last fallen kite of a winter tournament.",
+              "The trophy of honor for guests to admire."
+            ],
+            "optionsZh": [
+              "晴朗天空中最后的两只风筝。",
+              "能让他抢占先机的理想位置。",
+              "冬季锦标赛中最后掉落的那只风筝。",
+              "供宾客观赏的荣誉奖杯。"
+            ],
+            "answer": "C",
+            "explanation": "对追风筝者而言，最梦寐以求的奖品是冬季锦标赛中最后掉落的那只风筝，它才会被作为荣誉象征展示。"
+          },
+          {
+            "question": "According to the story, who was Hassan?",
+            "questionZh": "根据故事，哈桑（Hassan）是谁？",
+            "options": [
+              "He was the kite fighter.",
+              "He was the kite runner.",
+              "He was an on-looker of the kite fighting.",
+              "He was the kite runner who got the most coveted prize."
+            ],
+            "optionsZh": [
+              "他是斗风筝选手。",
+              "他是追风筝者。",
+              "他是斗风筝比赛的旁观者。",
+              "他是获得那份最令人梦寐以求的奖品的追风筝者。"
+            ],
+            "answer": "B",
+            "explanation": "结尾明确称Hassan是作者见过最出色的追风筝者，但并未说他已经夺得最后掉落的风筝。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "unit": 8,
+    "title": "Our Planet",
+    "passages": [
+      {
+        "number": 1,
+        "title": "Losing the Night: How a Love for Light Is Polluting the Planet",
+        "questions": [
+          {
+            "question": "What is the downside of lighting revolution?",
+            "questionZh": "照明革命有什么弊端？",
+            "options": [
+              "Quality of artificial lighting needs improving.",
+              "Costs of artificial lighting soar.",
+              "Artificial lighting is over-used outdoors.",
+              "Artificial lighting is under-used indoors."
+            ],
+            "optionsZh": [
+              "人工照明的质量需要提高。",
+              "人工照明的成本飙升。",
+              "户外人工照明被过度使用。",
+              "室内人工照明使用不足。"
+            ],
+            "answer": "C",
+            "explanation": "照明革命虽然提升了照明质量并降低成本，却也导致人们使用超过实际需要的灯光，户外照明尤其如此。"
+          },
+          {
+            "question": "The author cites the examples of Syria and Yemen to illustrate ________.",
+            "questionZh": "作者列举叙利亚和也门的例子是为了说明________。",
+            "options": [
+              "that some countries in the Middle East are not experiencing loss of the night",
+              "the differences in outdoor lighting among some major cities worldwide",
+              "how overwhelming the grand scale of outdoor lighting is in Washington, D.C.",
+              "that civil war is a successful solution to decrease light pollution regionally"
+            ],
+            "optionsZh": [
+              "中东一些国家并未经历夜色的消失",
+              "世界一些主要城市在户外照明方面的差异",
+              "华盛顿特区的户外照明规模有多么惊人",
+              "内战是减少区域光污染的成功办法"
+            ],
+            "answer": "A",
+            "explanation": "叙利亚和也门的夜间用灯量曾下降，作者借此说明并非所有国家都在经历夜色的消失，同时主张寻找比战争更好的办法。"
+          },
+          {
+            "question": "Which of the following statements is true about melatonin?",
+            "questionZh": "关于褪黑激素，以下哪项表述正确？",
+            "options": [
+              "It is a man-made healing hormone.",
+              "It is a key component only in treating cancer.",
+              "If we suppress melatonin production, it is increasing cancer risk.",
+              "If we suppress melatonin production, we can sleep well."
+            ],
+            "optionsZh": [
+              "它是一种人工合成的治疗激素。",
+              "它只是治疗癌症的关键成分。",
+              "如果抑制褪黑激素的分泌，患癌风险就会增加。",
+              "如果抑制褪黑激素的分泌，我们就能睡得很好。"
+            ],
+            "answer": "C",
+            "explanation": "文中认为抑制褪黑激素分泌可能增加患癌风险，该激素是天然激素，并且同时有助于癌症的治疗与预防。"
+          },
+          {
+            "question": "It is difficult to convince people to turn off the light in that ________.",
+            "questionZh": "很难说服人们关灯，原因在于________。",
+            "options": [
+              "people like the colors of light",
+              "added outdoor lighting deters crime",
+              "bright house at night keeps burglars away",
+              "lights make people feel safer"
+            ],
+            "optionsZh": [
+              "人们喜欢灯光的颜色",
+              "增加户外照明能阻止犯罪",
+              "夜晚灯火通明的房屋能吓退窃贼",
+              "灯光让人们感觉更安全"
+            ],
+            "answer": "D",
+            "explanation": "人们不愿关灯主要出于安全心理，因为开灯会让他们在夜里感觉更安全，而新增户外照明其实并不能有效阻止犯罪。"
+          },
+          {
+            "question": "Which of the following statements is NOT the effects of too many night lights?",
+            "questionZh": "以下哪一项不是夜间灯光过多造成的影响？",
+            "options": [
+              "It is payed back rapidly.",
+              "It wastes a lot of energy.",
+              "It damages people's health.",
+              "It increases global warming."
+            ],
+            "optionsZh": [
+              "成本能迅速收回。",
+              "它浪费大量能源。",
+              "它损害人们的健康。",
+              "它加剧全球变暖。"
+            ],
+            "answer": "A",
+            "explanation": "文章指出过多夜灯的回报很小，因此回报迅速不是其影响，其余三项分别对应能源浪费、健康损害和加剧全球变暖。"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "On Thin Ice: Glacier Could Melt Away in 50 Years",
+        "questions": [
+          {
+            "question": "What happened to Glacier No. One, according to the passage?",
+            "questionZh": "根据文章，一号冰川发生了什么？",
+            "options": [
+              "It receded more than six meters in just a year.",
+              "It would disappear in 50 years.",
+              "It is listed as one of the 10 most significant glaciers for scientific observation.",
+              "All of the above."
+            ],
+            "optionsZh": [
+              "它在短短一年内退缩了六米多。",
+              "它将在50年后消失。",
+              "它被列为十大最重要的科学观测冰川之一。",
+              "以上皆是。"
+            ],
+            "answer": "D",
+            "explanation": "文章分别提到冰川部分区域一年后退逾6米、极端条件下可能在50年后消失，以及其入选十大重要科学观测冰川，因此命题意图是以上皆是。"
+          },
+          {
+            "question": "If glaciers were to melt away completely, ________.",
+            "questionZh": "如果冰川完全融化，________。",
+            "options": [
+              "the weather in the region would become cold and humid",
+              "the rivers around the glacier would become flooded",
+              "the region around the glacier would start to warm up",
+              "Both B and C."
+            ],
+            "optionsZh": [
+              "该地区的天气会变得寒冷潮湿",
+              "冰川周围的河流会泛滥",
+              "冰川周边地区会开始变暖",
+              "B和C均正确。"
+            ],
+            "answer": "C",
+            "explanation": "冰面反射减少会使地球进一步升温，而冰川调节和补给河流的水源也会消失，文中并未说周边河流会泛滥。"
+          },
+          {
+            "question": "Glacier No. One is rapidly diminishing because ________.",
+            "questionZh": "一号冰川迅速消融是因为________。",
+            "options": [
+              "temperature rises as a result of global warming",
+              "the sun gives off a lot of heat to the earth",
+              "more trucks and other vehicles drive by",
+              "its reflective power decreases rapidly"
+            ],
+            "optionsZh": [
+              "全球变暖导致气温上升",
+              "太阳向地球释放大量热量",
+              "经过的卡车和其他车辆增多",
+              "其反射能力迅速下降"
+            ],
+            "answer": "A",
+            "explanation": "当地年均温上升和气候变化是冰川快速退缩的主要背景，道路扬尘降低反射率则是进一步加速融化的因素。"
+          },
+          {
+            "question": "We can slow down the melting process of glacier by ________.",
+            "questionZh": "我们可以通过________来减缓冰川的融化过程。",
+            "options": [
+              "meeting the target for fighting global warming",
+              "banning human activities on the glacier for good",
+              "opening fewer factories and mines in the town",
+              "asking for more entry fees to be charged to tourists in the region"
+            ],
+            "optionsZh": [
+              "实现应对全球变暖的目标",
+              "永久禁止人类在冰川上活动",
+              "减少城镇工厂和矿山的开设",
+              "要求向该地区的游客收取更多门票费用"
+            ],
+            "answer": "A",
+            "explanation": "落实气候协定并把全球平均温升控制在2摄氏度以内，同时限制踩踏冰川等人类活动，都有助于延缓融化。"
+          },
+          {
+            "question": "What is the prospect of glacier tourism in Xinjiang?",
+            "questionZh": "新疆冰川旅游的前景如何？",
+            "options": [
+              "It will be closed down.",
+              "It will reopen to tourists.",
+              "It will hire designated management staff.",
+              "It will earn more money in the next decade."
+            ],
+            "optionsZh": [
+              "它将被关闭。",
+              "它将重新向游客开放。",
+              "它将雇用专职管理人员。",
+              "它将在未来十年赚更多钱。"
+            ],
+            "answer": "A",
+            "explanation": "文章明确说冰川旅游禁令持续至2020年，因此在给定选项中最符合的是关闭旅游，而不是重新开放或扩大经营。"
+          }
+        ]
+      }
+    ]
+  }
+];
+  </script>
+  <script>
+    const DATA = window.READING_DATA || [];
+    const STORE_KEY = 'read-plus-progress-v1';
+    const letters = ['A', 'B', 'C', 'D'];
+    const defaultProgress = { answers: {}, checked: {} };
+    let progress = loadProgress();
+    let state = { unit: 1, passage: 1, current: 0, showTranslation: false };
+    let toastTimer;
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+        return { answers: saved.answers || {}, checked: saved.checked || {} };
+      } catch (_) {
+        return { ...defaultProgress };
+      }
+    }
+
+    function saveProgress() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch (_) {}
+    }
+
+    function currentUnit() { return DATA.find(unit => unit.unit === state.unit) || DATA[0]; }
+    function currentPassage() { return currentUnit()?.passages.find(p => p.number === state.passage) || currentUnit()?.passages[0]; }
+    function qId(unit, passage, index) { return `u${unit}p${passage}q${index}`; }
+
+    function unitDone(unit) {
+      let done = 0;
+      unit.passages.forEach(passage => {
+        passage.questions.forEach((_, index) => {
+          if (progress.checked[qId(unit.unit, passage.number, index)]) done++;
+        });
+      });
+      return done;
+    }
+
+    function totalDone() { return DATA.reduce((sum, unit) => sum + unitDone(unit), 0); }
+
+    function renderAll() {
+      if (!DATA.length) {
+        document.getElementById('practiceArea').innerHTML = '<div class="empty-state">题库加载失败，请重新打开完整的网页文件。</div>';
+        return;
+      }
+      renderUnits();
+      renderHeader();
+      renderPassages();
+      renderTabs();
+      renderQuestions();
+    }
+
+    function renderUnits() {
+      const list = document.getElementById('unitList');
+      list.innerHTML = DATA.map(unit => {
+        const done = unitDone(unit);
+        return `<button class="unit-button ${unit.unit === state.unit ? 'active' : ''}" data-unit="${unit.unit}">
+          <span class="unit-number">${String(unit.unit).padStart(2, '0')}</span>
+          <span class="unit-name"><strong>${escapeHtml(unit.title)}</strong><small>${done} / 10 题已完成</small></span>
+          <span class="unit-tick">${done === 10 ? '✓' : ''}</span>
+        </button>`;
+      }).join('');
+      list.querySelectorAll('[data-unit]').forEach(button => button.addEventListener('click', () => {
+        state.unit = Number(button.dataset.unit);
+        state.passage = 1;
+        state.current = 0;
+        closeSidebar();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }));
+    }
+
+    function renderHeader() {
+      const unit = currentUnit();
+      const passage = currentPassage();
+      const done = totalDone();
+      document.getElementById('crumb').innerHTML = `Section A &nbsp;/&nbsp; <b>Unit ${String(unit.unit).padStart(2, '0')} · ${escapeHtml(unit.title)}</b>`;
+      document.getElementById('unitEyebrow').textContent = `UNIT ${String(unit.unit).padStart(2, '0')} · ${unit.title} · PASSAGE ${passage.number === 1 ? 'ONE' : 'TWO'}`;
+      document.getElementById('passageTitle').textContent = passage.title;
+      document.getElementById('passageSubtitle').textContent = '5 道阅读理解选择题';
+      document.getElementById('overallText').textContent = `${done} / 80`;
+      document.getElementById('overallBar').style.width = `${done / 80 * 100}%`;
+    }
+
+    function renderPassages() {
+      const unit = currentUnit();
+      const container = document.getElementById('passageSwitch');
+      container.innerHTML = unit.passages.map(passage => `<button class="passage-button ${passage.number === state.passage ? 'active' : ''}" data-passage="${passage.number}">
+        <span>Passage ${passage.number === 1 ? 'One' : 'Two'}</span><strong>${escapeHtml(passage.title)}</strong>
+      </button>`).join('');
+      container.querySelectorAll('[data-passage]').forEach(button => button.addEventListener('click', () => {
+        state.passage = Number(button.dataset.passage);
+        state.current = 0;
+        renderAll();
+      }));
+    }
+
+    function renderTabs() {
+      const unit = currentUnit();
+      const passage = currentPassage();
+      const checkedCount = passage.questions.filter((_, i) => progress.checked[qId(unit.unit, passage.number, i)]).length;
+      const correctCount = passage.questions.filter((q, i) => {
+        const id = qId(unit.unit, passage.number, i);
+        return progress.checked[id] && progress.answers[id] === q.answer;
+      }).length;
+      document.getElementById('workspaceTabs').innerHTML = `
+        <span class="mode-tab active">阅读理解 · 5 题</span>
+        <span class="mode-score">已核对 <b>${checkedCount}/5</b> · 答对 <b>${correctCount}</b></span>`;
+    }
+
+    function renderQuestions() {
+      const unit = currentUnit();
+      const passage = currentPassage();
+      const index = Math.min(state.current, passage.questions.length - 1);
+      const question = passage.questions[index];
+      const id = qId(unit.unit, passage.number, index);
+      const selected = progress.answers[id];
+      const checked = Boolean(progress.checked[id]);
+      const isCorrect = selected === question.answer;
+      const area = document.getElementById('practiceArea');
+      area.innerHTML = `<div class="question-view">
+        <div class="question-meta">
+          <span class="question-count">QUESTION ${String(index + 1).padStart(2, '0')} / 05</span>
+          <div class="question-tools">
+            <button class="translate-toggle ${state.showTranslation ? 'active' : ''}" id="translateQuestion" aria-pressed="${state.showTranslation}"><span class="translate-icon">译</span>${state.showTranslation ? '收起翻译' : '一键翻译'}</button>
+            <div class="question-dots">${passage.questions.map((q, i) => {
+              const qid = qId(unit.unit, passage.number, i);
+              const status = progress.checked[qid] ? (progress.answers[qid] === q.answer ? 'correct' : 'wrong') : '';
+              return `<button class="question-dot ${i === index ? 'active' : ''} ${status}" data-index="${i}" aria-label="第${i + 1}题">${i + 1}</button>`;
+            }).join('')}</div>
+          </div>
+        </div>
+        <h2 class="question-title ${state.showTranslation ? 'translated' : ''}">${escapeHtml(question.question)}</h2>
+        ${state.showTranslation ? `<div class="question-translation">${escapeHtml(question.questionZh)}</div>` : ''}
+        <div class="options">${question.options.map((option, i) => {
+          const letter = letters[i];
+          let className = selected === letter ? 'selected' : '';
+          let mark = '';
+          if (checked) {
+            if (letter === question.answer) { className = 'is-correct'; mark = '✓'; }
+            else if (letter === selected) { className = 'is-wrong'; mark = '×'; }
+            else className = 'dimmed';
+          }
+          return `<button class="option ${className}" data-letter="${letter}" ${checked ? 'disabled' : ''}>
+            <span class="option-letter">${letter}</span><span class="option-text">${escapeHtml(option)}${state.showTranslation ? `<span class="option-translation">${escapeHtml(question.optionsZh[i])}</span>` : ''}</span><span class="option-state">${mark}</span>
+          </button>`;
+        }).join('')}</div>
+        ${checked ? `<div class="feedback ${isCorrect ? 'correct' : 'wrong'}"><strong>${isCorrect ? '回答正确' : `回答有误 · 正确答案是 ${question.answer}`}</strong>${escapeHtml(question.explanation)}</div>` : ''}
+        <div class="question-footer">
+          <button class="btn btn-ghost" id="prevQuestion" ${index === 0 ? 'disabled' : ''}>← 上一题</button>
+          <div class="footer-right">
+            ${checked ? `<button class="btn" id="retryQuestion">再练一次</button>` : `<button class="btn btn-primary" id="checkQuestion" ${selected ? '' : 'disabled'}>核对答案</button>`}
+            <button class="btn ${index === 4 ? 'btn-lime' : ''}" id="nextQuestion">${index === 4 ? (passage.number === 1 ? '下一篇阅读 →' : '完成本篇 ✓') : '下一题 →'}</button>
+          </div>
+        </div>
+      </div>`;
+
+      document.getElementById('translateQuestion').addEventListener('click', () => {
+        state.showTranslation = !state.showTranslation;
+        renderQuestions();
+      });
+      area.querySelectorAll('[data-index]').forEach(button => button.addEventListener('click', () => {
+        state.current = Number(button.dataset.index);
+        renderQuestions();
+      }));
+      area.querySelectorAll('[data-letter]').forEach(button => button.addEventListener('click', () => {
+        if (progress.checked[id]) return;
+        progress.answers[id] = button.dataset.letter;
+        saveProgress();
+        renderQuestions();
+      }));
+      document.getElementById('prevQuestion').addEventListener('click', () => {
+        if (state.current > 0) { state.current--; renderQuestions(); }
+      });
+      document.getElementById('nextQuestion').addEventListener('click', () => {
+        if (state.current < 4) {
+          state.current++;
+          renderQuestions();
+        } else if (passage.number === 1) {
+          state.passage = 2;
+          state.current = 0;
+          renderAll();
+        } else {
+          showToast('本篇阅读已完成，可切换其他单元继续练习');
+        }
+      });
+      const checkButton = document.getElementById('checkQuestion');
+      if (checkButton) checkButton.addEventListener('click', () => {
+        if (!progress.answers[id]) return;
+        progress.checked[id] = true;
+        saveProgress();
+        renderUnits(); renderHeader(); renderTabs(); renderQuestions();
+      });
+      const retryButton = document.getElementById('retryQuestion');
+      if (retryButton) retryButton.addEventListener('click', () => {
+        delete progress.answers[id];
+        delete progress.checked[id];
+        saveProgress();
+        renderUnits(); renderHeader(); renderTabs(); renderQuestions();
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    }
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('backdrop').classList.add('hidden');
+    }
+
+    document.getElementById('menuButton').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('backdrop').classList.remove('hidden');
+    });
+    document.getElementById('backdrop').addEventListener('click', closeSidebar);
+    document.getElementById('resetButton').addEventListener('click', () => {
+      const unit = currentUnit();
+      const passage = currentPassage();
+      if (!confirm(`确定重置本篇 Passage ${passage.number} 的 5 道题吗？另一篇阅读和其他单元不受影响。`)) return;
+      passage.questions.forEach((_, index) => {
+        const id = qId(unit.unit, passage.number, index);
+        delete progress.answers[id];
+        delete progress.checked[id];
+      });
+      state.current = 0;
+      saveProgress();
+      renderAll();
+      showToast(`Unit ${unit.unit} · Passage ${passage.number} 已重置`);
+    });
+    document.addEventListener('keydown', event => {
+      if (['TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const number = Number(event.key);
+      if (number >= 1 && number <= 4) {
+        const option = document.querySelector(`[data-letter="${letters[number - 1]}"]`);
+        if (option && !option.disabled) option.click();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
