@@ -239,8 +239,24 @@
 
     .cloze-view { padding: 30px 40px 32px; }
     .cloze-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .cloze-tools { display: flex; flex: 0 0 auto; gap: 8px; }
     .cloze-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
     .cloze-header .translate-toggle { flex: 0 0 auto; }
+    .recite-toggle {
+      min-height: 32px; padding: 6px 12px; border: 1px solid #c9d8c3; border-radius: 9px;
+      display: inline-flex; align-items: center; cursor: pointer;
+      color: var(--green-dark); background: #f2f7ef; font-size: 11px; font-weight: 700;
+    }
+    .recite-toggle:hover { border-color: #a4c096; background: var(--lime-soft); }
+    .recite-toggle.active { border-color: var(--green); color: #fff; background: var(--green); }
+    .cloze-answer {
+      display: inline-flex; align-items: baseline; gap: 5px; margin: 0 4px; padding: 2px 8px;
+      border: 1px solid #8db894; border-radius: 8px; color: #285d3b; background: #eef7e9;
+      font-size: 12px; font-weight: 800; vertical-align: middle;
+    }
+    .cloze-answer small { color: #4c8660; font-size: 11px; font-weight: 600; }
+    .word-option.answer { opacity: 1; text-decoration: none; }
+    .word-option.answer b { color: #285d3b; }
     .cloze-passage { color: #27372f; font-size: 15px; line-height: 2.15; }
     .cloze-passage .cloze-translation-text { margin: -8px 0 22px; padding: 12px 15px; border-left: 3px solid #9fc18e; border-radius: 0 10px 10px 0; color: #42564b; background: #f4f7f1; font-size: 13px; line-height: 1.9; }
     .cloze-passage p { margin: 0 0 18px; }
@@ -324,6 +340,8 @@
       .question-footer > .btn { width: 100%; }
       .cloze-view { padding: 24px 18px; }
       .cloze-header { flex-direction: column; gap: 12px; }
+      .cloze-tools { width: 100%; }
+      .cloze-tools .recite-toggle, .cloze-tools .translate-toggle { flex: 1; justify-content: center; }
       .cloze-passage { font-size: 14px; line-height: 2.1; }
       .cloze-blank { width: 60px; margin: 0 3px; }
       .word-bank { padding: 16px 13px; }
@@ -2004,7 +2022,7 @@ window.CLOZE_TRANSLATIONS = [
     const letters = ['A', 'B', 'C', 'D'];
     const TOTAL_COUNT = DATA.reduce((sum, unit) => sum + unit.passages.reduce((count, passage) => count + passage.questions.length, 0), 0) + CLOZE_DATA.length * 10;
     let progress = loadProgress();
-    let state = { unit: 1, mode: 'reading', passage: 1, current: 0, showTranslation: false, showClozeTranslation: false };
+    let state = { unit: 1, mode: 'reading', passage: 1, current: 0, showTranslation: false, showClozeTranslation: false, clozeRecite: false };
     let toastTimer;
 
     function loadProgress() {
@@ -2140,7 +2158,7 @@ window.CLOZE_TRANSLATIONS = [
       const clozeChecked = Boolean(progress.clozeChecked[id]);
       const clozeScore = cloze.answers.filter((answer, index) => selected[index] === answer).length;
       const scoreText = state.mode === 'cloze'
-        ? (clozeChecked ? `答对 <b>${clozeScore}/10</b>` : `已填写 <b>${Object.keys(selected).length}/10</b>`)
+        ? (state.clozeRecite ? '背题模式 · 答案已显示' : (clozeChecked ? `答对 <b>${clozeScore}/10</b>` : `已填写 <b>${Object.keys(selected).length}/10</b>`))
         : `本篇已核对 <b>${checkedCount}/5</b> · 答对 <b>${correctCount}</b>`;
       document.getElementById('workspaceTabs').innerHTML = `
         <button class="mode-tab ${state.mode === 'reading' ? 'active' : ''}" data-mode="reading">阅读理解</button>
@@ -2169,9 +2187,15 @@ window.CLOZE_TRANSLATIONS = [
       const correctCount = cloze.answers.filter((answer, index) => selected[index] === answer).length;
       const usedLetters = Object.values(selected);
       const wordFor = letter => cloze.bank.find(item => item[0] === letter)?.[1] || '';
+      const recite = Boolean(state.clozeRecite);
+      const showTranslation = recite || state.showClozeTranslation;
       const area = document.getElementById('practiceArea');
       const paragraphs = cloze.paragraphs.map(paragraph => escapeHtml(paragraph).replace(/\[\[(\d+)\]\]/g, (_, number) => {
         const index = Number(number) - 1;
+        if (recite) {
+          const letter = cloze.answers[index];
+          return `<span class="cloze-answer" aria-label="第${number}空答案 ${letter}">${letter}<small>${escapeHtml(wordFor(letter))}</small></span>`;
+        }
         const value = selected[index] || '';
         const status = checked ? (value === cloze.answers[index] ? 'correct' : 'wrong') : '';
         const markId = clozeQuestionId(unit.unit, index);
@@ -2182,26 +2206,34 @@ window.CLOZE_TRANSLATIONS = [
       }));
       area.innerHTML = `<div class="cloze-view">
         <div class="cloze-header">
-          <p class="cloze-note">从下方黄色词库中选择字母填入空格，每个字母只能使用一次。全部填完后点击“核对答案”。</p>
-          <button class="translate-toggle ${state.showClozeTranslation ? 'active' : ''}" id="translateCloze" aria-pressed="${state.showClozeTranslation}"><span class="translate-icon">译</span>${state.showClozeTranslation ? '收起翻译' : '一键翻译'}</button>
+          <p class="cloze-note">${recite ? '背题模式：已直接显示全部答案与中文翻译，退出后恢复作答。' : '从下方黄色词库中选择字母填入空格，每个字母只能使用一次。全部填完后点击“核对答案”。'}</p>
+          <div class="cloze-tools">
+            <button class="recite-toggle ${recite ? 'active' : ''}" id="reciteCloze" aria-pressed="${recite}">${recite ? '退出背题' : '背题模式'}</button>
+            ${recite ? '' : `<button class="translate-toggle ${state.showClozeTranslation ? 'active' : ''}" id="translateCloze" aria-pressed="${state.showClozeTranslation}"><span class="translate-icon">译</span>${state.showClozeTranslation ? '收起翻译' : '一键翻译'}</button>`}
+          </div>
         </div>
         <div class="cloze-passage">${paragraphs.map((paragraph, index) => {
           const translation = escapeHtml(translations.paragraphs[index]).replace(/\[\[(\d+)\]\]/g, '【$1】');
-          return `<p>${paragraph}</p>${state.showClozeTranslation ? `<p class="cloze-translation-text">${translation}</p>` : ''}`;
+          return `<p>${paragraph}</p>${showTranslation ? `<p class="cloze-translation-text">${translation}</p>` : ''}`;
         }).join('')}</div>
         <div class="word-bank">
           <div class="word-bank-title">WORD BANK · 字母选项</div>
-          <div class="word-bank-grid">${cloze.bank.map(([letter, word], index) => `<div class="word-option ${usedLetters.includes(letter) ? 'used' : ''}" data-bank-letter="${letter}"><b>${letter}.</b><span>${escapeHtml(word)}${state.showClozeTranslation ? `<small class="word-translation">${escapeHtml(translations.bank[index])}</small>` : ''}</span></div>`).join('')}</div>
+          <div class="word-bank-grid">${cloze.bank.map(([letter, word], index) => {
+            const isAnswer = recite && cloze.answers.includes(letter);
+            const used = usedLetters.includes(letter) && !isAnswer;
+            return `<div class="word-option ${used ? 'used' : ''} ${isAnswer ? 'answer' : ''}" data-bank-letter="${letter}"><b>${letter}.</b><span>${escapeHtml(word)}${showTranslation ? `<small class="word-translation">${escapeHtml(translations.bank[index])}</small>` : ''}</span></div>`;
+          }).join('')}</div>
         </div>
-        ${checked ? `<div class="feedback ${correctCount === 10 ? 'correct' : 'wrong'} cloze-result"><strong>本篇答对 ${correctCount} / 10 空</strong>${correctCount === 10 ? '全部正确，完成本篇练习。' : '正确答案如下，红色项目为你的答错项。'}
+        ${checked && !recite ? `<div class="feedback ${correctCount === 10 ? 'correct' : 'wrong'} cloze-result"><strong>本篇答对 ${correctCount} / 10 空</strong>${correctCount === 10 ? '全部正确，完成本篇练习。' : '正确答案如下，红色项目为你的答错项。'}
           <div class="cloze-review">${cloze.answers.map((answer, index) => {
             const wrong = selected[index] !== answer;
             return `<div class="cloze-review-item ${wrong ? 'wrong' : ''}"><b>${index + 1}. ${answer} · ${escapeHtml(wordFor(answer))}</b><small>${wrong ? `你的答案：${selected[index] || '未填'}` : '回答正确'}</small></div>`;
           }).join('')}</div>
         </div>` : ''}
         <div class="cloze-actions">
-          <span class="cloze-status" id="clozeFilled">已填写 ${filledCount} / 10 空</span>
-          ${checked ? '<button class="btn" id="retryCloze">再练一次</button>' : `<button class="btn btn-primary" id="checkCloze" ${filledCount === 10 ? '' : 'disabled'}>核对答案</button>`}
+          ${recite
+            ? `<span class="cloze-status">背题模式 · 答案已全部显示</span><button class="btn btn-primary" id="exitRecite">退出背题，开始作答</button>`
+            : `<span class="cloze-status" id="clozeFilled">已填写 ${filledCount} / 10 空</span>${checked ? '<button class="btn" id="retryCloze">再练一次</button>' : `<button class="btn btn-primary" id="checkCloze" ${filledCount === 10 ? '' : 'disabled'}>核对答案</button>`}`}
         </div>
       </div>`;
 
@@ -2229,7 +2261,19 @@ window.CLOZE_TRANSLATIONS = [
         toggleMark(clozeQuestionId(unit.unit, Number(button.dataset.clozeMark)));
         renderCloze();
       }));
-      document.getElementById('translateCloze').addEventListener('click', () => {
+      document.getElementById('reciteCloze').addEventListener('click', () => {
+        state.clozeRecite = !state.clozeRecite;
+        renderCloze();
+        renderTabs();
+      });
+      const exitReciteButton = document.getElementById('exitRecite');
+      if (exitReciteButton) exitReciteButton.addEventListener('click', () => {
+        state.clozeRecite = false;
+        renderCloze();
+        renderTabs();
+      });
+      const translateClozeButton = document.getElementById('translateCloze');
+      if (translateClozeButton) translateClozeButton.addEventListener('click', () => {
         state.showClozeTranslation = !state.showClozeTranslation;
         renderCloze();
       });
