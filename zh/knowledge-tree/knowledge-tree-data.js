@@ -458,6 +458,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-15",
               "children": []
+            },
+            {
+              "id": "KT-106",
+              "title": "Children's behavior patterns and…",
+              "tags": [
+                "硬件",
+                "Trae"
+              ],
+              "definition": "Children's behavior patterns and personality development often come from their family education. In traditional Chinese family education, ethics was the core content. In other words, children's behavior was built upon \"f…",
+              "attrs": [],
+              "context": "来源 Trae · 2026-12-24｜原始提问：Children's behavior patterns and personality development oft",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-24",
+              "children": []
             }
           ]
         }
