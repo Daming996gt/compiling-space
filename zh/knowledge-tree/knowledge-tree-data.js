@@ -1465,6 +1465,21 @@ window.KNOWLEDGE_TREE = {
           "status": "待验证",
           "updated": "2026-12-24",
           "children": []
+        },
+        {
+          "id": "KT-105",
+          "title": "Confucianism has the biggest inf…",
+          "tags": [
+            "待分类",
+            "Trae"
+          ],
+          "definition": "Confucianism has the biggest influence on education throughout the entire history of China. Ancient Chinese education began with classic works, namely, the Four Books and the Five Classics. Studying Confucianism was the …",
+          "attrs": [],
+          "context": "来源 Trae · 2026-12-24｜原始提问：Confucianism has the biggest influence on education througho",
+          "links": [],
+          "status": "待验证",
+          "updated": "2026-12-24",
+          "children": []
         }
       ]
     },
