@@ -1598,6 +1598,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-25",
               "children": []
+            },
+            {
+              "id": "KT-109",
+              "title": "body.innerHTML = absolutize(mark…",
+              "tags": [
+                "HTML 与 CSS",
+                "Chatbox"
+              ],
+              "definition": "body.innerHTML = absolutize(marked.parse(text), baseDir);",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-25｜原始提问：body.innerHTML = absolutize(marked.parse(text), baseDir);",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-25",
+              "children": []
             }
           ]
         }
