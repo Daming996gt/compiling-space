@@ -1568,6 +1568,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-21",
               "children": []
+            },
+            {
+              "id": "KT-107",
+              "title": "工具箱的一个第三方查询链接带有 token 参数，完整值直接存在…",
+              "tags": [
+                "HTML 与 CSS",
+                "Chatbox"
+              ],
+              "definition": "工具箱的一个第三方查询链接带有 token 参数，完整值直接存在于公开 HTML 中。这里不重复展示其内容，也没有使用该令牌访问第三方服务。",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-25｜原始提问：工具箱的一个第三方查询链接带有 token 参数，完整值直接存在于公开 HTML 中。这里不重复展示其内容，也没有使用该",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-25",
+              "children": []
             }
           ]
         }
