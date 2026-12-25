@@ -1583,6 +1583,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-25",
               "children": []
+            },
+            {
+              "id": "KT-108",
+              "title": "当 Markdown 来自完全由你控制的仓库时，风险边界相对有限…",
+              "tags": [
+                "HTML 与 CSS",
+                "Chatbox"
+              ],
+              "definition": "当 Markdown 来自完全由你控制的仓库时，风险边界相对有限；但未来如果引入外部文章、投稿或自动导入内容，不可信 HTML 就可能进入页面。",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-25｜原始提问：当 Markdown 来自完全由你控制的仓库时，风险边界相对有限；但未来如果引入外部文章、投稿或自动导入内容，不可信 H",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-25",
+              "children": []
             }
           ]
         }
