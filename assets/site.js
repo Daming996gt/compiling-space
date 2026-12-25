@@ -30,4 +30,20 @@
   }
 
   menus.forEach(bind);
+
+  function openToolbox() {
+    var toolbox = document.querySelector(".toolbox-menu");
+    if (toolbox) toolbox.open = true;
+  }
+
+  function openMenuFromHash() {
+    if (location.hash === "#toolbox") openToolbox();
+  }
+
+  document.addEventListener("click", function (event) {
+    if (event.target.closest('a[href="#toolbox"]')) openToolbox();
+  });
+
+  openMenuFromHash();
+  window.addEventListener("hashchange", openMenuFromHash);
 })();
