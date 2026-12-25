@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C 语言题库 | Compiling Space</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="#/">
+      <span class="brand-mark">C</span>
+      <span class="brand-txt">
+        <b>新题库</b>
+        <small>学校题库 · 重制版</small>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a class="nav-item" href="#/" data-route="home">
+        <svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20H4z"/></svg><span>总览</span>
+      </a>
+      <div class="nav-sep">按题型练</div>
+      <a class="nav-item" href="#/bank/single" data-route="bank"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span>单选题</span><em id="n-single">87</em></a>
+      <a class="nav-item" href="#/bank/judge" data-route="bank"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><span>判断题</span><em id="n-judge">96</em></a>
+      <a class="nav-item" href="#/bank/correction" data-route="bank"><svg viewBox="0 0 24 24"><path d="M4 16l6-9 4 6 2-3 4 6z"/><path d="M4 20h16"/></svg><span>改错题</span><em id="n-correction">50</em></a>
+      <a class="nav-item" href="#/bank/design" data-route="bank"><svg viewBox="0 0 24 24"><path d="M9 6 4 12l5 6M15 6l5 6-5 6"/></svg><span>设计题</span><em id="n-design">48</em></a>
+      <div class="nav-sep">整卷</div>
+      <a class="nav-item" href="#/papers" data-route="papers"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>模拟套卷</span><em>20</em></a>
+    </nav>
+
+    <div class="rail-foot">
+      <a class="back-home" href="../">← 回到 Compiling Space</a>
+      <div class="foot-note">题库数据来自原站，界面为独立重制。</div>
+      <div class="foot-links">
+        <a href="https://shuangzai-tiku.surge.sh/old.html" target="_blank" rel="noreferrer">旧题库</a>
+        <a href="https://shuangzai-tiku.surge.sh/book.html" target="_blank" rel="noreferrer">电子书</a>
+        <a href="https://shuangzai-tiku.surge.sh/index.html" target="_blank" rel="noreferrer">原站</a>
+      </div>
+      <button class="theme-btn" id="theme-btn" type="button">
+        <span class="theme-dot"></span><span id="theme-label">切换浅色</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main" id="view"></main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="data/newbank.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

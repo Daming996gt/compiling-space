@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="马克思主义基本原理试题库在线答题系统：章节练习、随机模拟卷、错题本与成绩统计。">
+<title>马原题库 · 在线答题系统</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="fx-bg" aria-hidden="true">
+  <span class="fx-aurora a1"></span>
+  <span class="fx-aurora a2"></span>
+  <span class="fx-aurora a3"></span>
+  <span class="fx-grid"></span>
+  <span class="fx-noise"></span>
+</div>
+<div class="shell">
+  <aside class="rail" id="rail">
+    <a class="brand" href="#/home">
+      <span class="brand-mark">马</span>
+      <span class="brand-txt">
+        <b>马原题库</b>
+        <small>选择题 · 448 题</small>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a class="nav-item" href="#/home" data-route="home">
+        <svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20H4z"/></svg><span>总览</span>
+      </a>
+      <div class="nav-sep">练习</div>
+      <a class="nav-item" href="#/practice" data-route="practice">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><span>章节练习</span>
+      </a>
+      <a class="nav-item" href="#/recite" data-route="recite">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h6"/></svg><span>背题模式</span>
+      </a>
+      <a class="nav-item" href="#/exam" data-route="exam">
+        <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>模拟考试</span>
+      </a>
+      <div class="nav-sep">复盘</div>
+      <a class="nav-item" href="#/wrong" data-route="wrong">
+        <svg viewBox="0 0 24 24"><path d="M12 4 3 20h18z"/><path d="M12 10v4M12 17h.01"/></svg><span>错题本</span><em id="n-wrong">0</em>
+      </a>
+      <a class="nav-item" href="#/stats" data-route="stats">
+        <svg viewBox="0 0 24 24"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg><span>成绩统计</span>
+      </a>
+    </nav>
+
+    <div class="rail-foot">
+      <a class="back-home" href="../">← 回到 Compiling Space</a>
+      <div class="foot-note">题库内容取自原 doc 题库，界面为独立实现。</div>
+      <button class="theme-btn" id="theme-btn" type="button">
+        <span class="theme-dot"></span><span id="theme-label">切换浅色</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main" id="view" tabindex="-1"></main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-mask" id="modal-mask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h3 id="modal-title"></h3>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<script src="data/bank.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
