@@ -803,6 +803,21 @@ window.KNOWLEDGE_TREE = {
               "status": "待验证",
               "updated": "2026-12-16",
               "children": []
+            },
+            {
+              "id": "KT-111",
+              "title": "8. CSS 存在早期方案残留，适合做一次小规模整理",
+              "tags": [
+                "语法与流程控制",
+                "Chatbox"
+              ],
+              "definition": "8. CSS 存在早期方案残留，适合做一次小规模整理 优先级：P2｜代码维护 现状 样式表前面定义了 .orbit、.orbit-center 的轨道视觉，后面再通过： .orbit-panel .orbit, .orbit-panel .orbit-center { display: none; } 隐藏旧元素，并用伪元素显示人物图片。 潜在影响 现在还不严重，但继续采用“旧方案保留，新规则覆盖”的方式，后面会越来越难判断哪些代码仍然…",
+              "attrs": [],
+              "context": "来源 Chatbox · 2026-12-25｜原始提问：8. CSS 存在早期方案残留，适合做一次小规模整理",
+              "links": [],
+              "status": "待验证",
+              "updated": "2026-12-25",
+              "children": []
             }
           ]
         }
